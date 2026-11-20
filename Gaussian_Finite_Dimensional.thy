@@ -218,6 +218,111 @@ proof (rule ext)
   qed
 qed
 
+lemma measurable_coordinate_increments:
+  "coordinate_increments (length ts) \<in>
+    measurable (PiM {..<length ts} (\<lambda>_. borel)) (increment_law ts)"
+proof -
+  let ?I = "{..<length ts}"
+  let ?B = "\<lambda>_. borel"
+  have meas: "coordinate_increments (length ts) \<in> measurable (PiM ?I ?B) (PiM ?I ?B)"
+  proof (rule measurable_PiM_single')
+    fix i assume i: "i \<in> ?I"
+    have first: "(\<lambda>w :: nat \<Rightarrow> real. w i) \<in> borel_measurable (PiM ?I ?B)"
+      by (rule measurable_component_singleton) (use i in auto)
+    show "(\<lambda>w. coordinate_increments (length ts) w i) \<in>
+      borel_measurable (PiM ?I ?B)"
+    proof (cases "i = 0")
+      case True
+      with i first show ?thesis by (simp add: coordinate_increments_def)
+    next
+      case False
+      have second: "(\<lambda>w :: nat \<Rightarrow> real. w (i - 1)) \<in>
+        borel_measurable (PiM ?I ?B)"
+        by (rule measurable_component_singleton) (use i False in auto)
+      from i False first second show ?thesis
+        by (simp add: coordinate_increments_def borel_measurable_diff)
+    qed
+  next
+    show "coordinate_increments (length ts) \<in>
+      space (PiM ?I ?B) \<rightarrow> (\<Pi>\<^sub>E i\<in>?I. space borel)"
+      by (auto simp: coordinate_increments_def space_PiM PiE_iff split: if_splits)
+  qed
+  show ?thesis using meas
+    by (simp only: measurable_cong_sets[OF refl sets_increment_law[symmetric]])
+qed
+
+lemma gaussian_finite_law_coordinate_increments:
+  "distr (gaussian_finite_law ts) (increment_law ts)
+    (coordinate_increments (length ts)) = increment_law ts"
+proof -
+  let ?I = "{..<length ts}"
+  have prod: "product_prob_space (\<lambda>i. centered_normal (increment_variance ts i))"
+    by (rule product_prob_spaceI) (rule prob_space_centered_normal)
+  have "distr (gaussian_finite_law ts) (increment_law ts)
+      (coordinate_increments (length ts)) =
+    distr (increment_law ts) (increment_law ts)
+      (coordinate_increments (length ts) \<circ> partial_sums (length ts))"
+    unfolding gaussian_finite_law_def
+    by (rule distr_distr[OF measurable_coordinate_increments measurable_partial_sums])
+  also have "... = distr (increment_law ts) (increment_law ts)
+    (\<lambda>w. restrict w ?I)"
+    using coordinate_increments_partial_sums by (intro distr_cong) (auto simp: comp_def)
+  also have "... = increment_law ts"
+    unfolding increment_law_def
+    by (rule sym, rule product_prob_space.distr_restrict[OF prod]) simp_all
+  finally show ?thesis .
+qed
+
+lemma gaussian_finite_law_independent_increments:
+  assumes nonempty: "ts \<noteq> []"
+  shows "prob_space.indep_vars (gaussian_finite_law ts)
+    (\<lambda>i. centered_normal (increment_variance ts i))
+    (\<lambda>i w. coordinate_increments (length ts) w i) {..<length ts}"
+proof -
+  let ?I = "{..<length ts}"
+  let ?M = "\<lambda>i. centered_normal (increment_variance ts i)"
+  let ?D = "coordinate_increments (length ts)"
+  have full: "?D \<in> measurable (gaussian_finite_law ts) (increment_law ts)"
+    using measurable_coordinate_increments
+    by (simp only: measurable_cong_sets[OF sets_gaussian_finite_law refl])
+  have component: "(\<lambda>w. w i) \<in> measurable (increment_law ts) (?M i)"
+    if "i \<in> ?I" for i
+    unfolding increment_law_def
+    by (rule measurable_component_singleton) (use that in auto)
+  have rv: "(\<lambda>w. ?D w i) \<in> measurable (gaussian_finite_law ts) (?M i)"
+    if "i \<in> ?I" for i
+    using measurable_compose[OF full component[OF that]] by (simp add: comp_def)
+  have identity: "(\<lambda>w. \<lambda>i\<in>?I. ?D w i) = ?D"
+    by (auto simp: fun_eq_iff coordinate_increments_def)
+  have joint: "distr (gaussian_finite_law ts) (PiM ?I ?M)
+      (\<lambda>w. \<lambda>i\<in>?I. ?D w i) = PiM ?I ?M"
+    using gaussian_finite_law_coordinate_increments[of ts]
+    by (simp only: identity increment_law_def)
+  have marginals: "distr (gaussian_finite_law ts) (?M i) (\<lambda>w. ?D w i) = ?M i"
+    if i: "i \<in> ?I" for i
+  proof -
+    have "distr (gaussian_finite_law ts) (?M i) (\<lambda>w. ?D w i) =
+      distr (distr (gaussian_finite_law ts) (increment_law ts) ?D)
+        (?M i) (\<lambda>w. w i)"
+      using distr_distr[OF component[OF i] full] by (simp add: comp_def)
+    also have "... = ?M i"
+      using increment_law_component[of i ts] i
+      by (simp add: gaussian_finite_law_coordinate_increments)
+    finally show ?thesis .
+  qed
+  have iff: "prob_space.indep_vars (gaussian_finite_law ts) ?M
+      (\<lambda>i w. ?D w i) ?I \<longleftrightarrow>
+    distr (gaussian_finite_law ts) (PiM ?I ?M)
+      (\<lambda>w. \<lambda>i\<in>?I. ?D w i) =
+    PiM ?I (\<lambda>i. distr (gaussian_finite_law ts) (?M i) (\<lambda>w. ?D w i))"
+    by (rule prob_space.indep_vars_iff_distr_eq_PiM'[OF prob_space_gaussian_finite_law])
+       (use nonempty rv in auto)
+  have product: "PiM ?I (\<lambda>i. distr (gaussian_finite_law ts) (?M i) (\<lambda>w. ?D w i)) =
+    PiM ?I ?M"
+    by (rule PiM_cong) (auto intro: marginals)
+  show ?thesis using iff joint product by simp
+qed
+
 lemma partial_sums_restrict:
   assumes "k \<le> n"
   shows "restrict (partial_sums n w) {..<k} =
@@ -308,9 +413,9 @@ corollary gaussian_finite_law_butlast:
   using gaussian_finite_law_prefix[of "length ts - 1" ts] assms
   by (simp add: butlast_conv_take)
 
-text \<open>Next: transfer independent increments to the partial-sum law,
-  and prove consistency under deletion of any time. Prove consistency for the
-  actual joint laws, not the AFP stochastic-process operation distributions
-  (which forms a product of one-dimensional marginals).\<close>
+text \<open>Next: merge adjacent independent normals to prove consistency
+  when deleting an intermediate time. Prove consistency for the actual joint
+  laws, not the AFP stochastic-process operation distributions (which forms a
+  product of one-dimensional marginals).\<close>
 
 end
