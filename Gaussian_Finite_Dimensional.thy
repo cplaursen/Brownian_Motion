@@ -69,6 +69,10 @@ next
     by (auto simp: partial_sums_def space_PiM PiE_iff split: if_splits)
 qed
 
+lemma sets_gaussian_finite_law [simp]:
+  "sets (gaussian_finite_law ts) = sets (PiM {..<length ts} (\<lambda>_. borel))"
+  by (simp add: gaussian_finite_law_def)
+
 lemma prob_space_gaussian_finite_law [intro]: "prob_space (gaussian_finite_law ts)"
   unfolding gaussian_finite_law_def
   by (rule prob_space.prob_space_distr[OF prob_space_increment_law measurable_partial_sums])
@@ -149,9 +153,123 @@ proof -
   finally show ?thesis .
 qed
 
-text \<open>Next: show that these laws have the expected normal
-  independent increments, and are consistent under deletion of any time.
-  Prove consistency for the actual joint laws, not the AFP stochastic-process
-  operation distributions (which forms a product of one-dimensional marginals).\<close>
+lemma increment_law_independent:
+  assumes nonempty: "ts \<noteq> []"
+  shows "prob_space.indep_vars (increment_law ts)
+     (\<lambda>i. centered_normal (increment_variance ts i)) (\<lambda>i w. w i)
+     {..<length ts}"
+proof -
+  let ?I = "{..<length ts}"
+  let ?M = "\<lambda>i. centered_normal (increment_variance ts i)"
+  have prod: "product_prob_space ?M"
+    by (rule product_prob_spaceI) (rule prob_space_centered_normal)
+  have rv: "\<And>i. i \<in> ?I \<Longrightarrow>
+    (\<lambda>w. w i) \<in> measurable (increment_law ts) (?M i)"
+    by (simp add: increment_law_def measurable_component_singleton)
+  have identity: "(\<lambda>w. \<lambda>i\<in>?I. w i) = (\<lambda>w. restrict w ?I)"
+    by (simp add: fun_eq_iff restrict_def)
+  have restricted: "PiM ?I ?M =
+    distr (increment_law ts) (PiM ?I ?M) (\<lambda>w. restrict w ?I)"
+    unfolding increment_law_def
+    by (rule product_prob_space.distr_restrict[OF prod]) simp_all
+  have law: "distr (increment_law ts) (PiM ?I ?M)
+          (\<lambda>w. \<lambda>i\<in>?I. w i) = PiM ?I ?M"
+    by (subst identity) (rule restricted[symmetric])
+  have iff: "prob_space.indep_vars (increment_law ts) ?M (\<lambda>i w. w i) ?I \<longleftrightarrow>
+    distr (increment_law ts) (PiM ?I ?M) (\<lambda>w. \<lambda>i\<in>?I. w i) =
+      PiM ?I (\<lambda>i. distr (increment_law ts) (?M i) (\<lambda>w. w i))"
+    by (rule prob_space.indep_vars_iff_distr_eq_PiM'[OF prob_space_increment_law])
+       (use nonempty rv in auto)
+  have marginals: "PiM ?I (\<lambda>i. distr (increment_law ts) (?M i) (\<lambda>w. w i)) =
+    PiM ?I ?M"
+    by (rule PiM_cong) (auto intro: increment_law_component)
+  show ?thesis using iff law marginals by simp
+qed
+
+lemma partial_sums_restrict:
+  assumes "k \<le> n"
+  shows "restrict (partial_sums n w) {..<k} =
+    partial_sums k (restrict w {..<k})"
+  using assms by (intro ext) (auto simp: restrict_def partial_sums_def intro!: sum.cong)
+
+lemma increment_variance_take:
+  assumes "k \<le> length ts" "i < k"
+  shows "increment_variance (take k ts) i = increment_variance ts i"
+proof -
+  have len: "length (take k ts) = k" using assms by simp
+  have nth: "take k ts ! j = ts ! j" if "j < k" for j
+    using that assms by simp
+  show ?thesis
+    using assms len nth by (cases i) (auto simp: increment_variance_def)
+qed
+
+lemma increment_law_prefix:
+  assumes k: "k \<le> length ts"
+  shows "distr (increment_law ts)
+    (PiM {..<k} (\<lambda>i. centered_normal (increment_variance (take k ts) i)))
+    (\<lambda>w. restrict w {..<k}) = increment_law (take k ts)"
+proof -
+  have prod: "product_prob_space (\<lambda>i. centered_normal (increment_variance ts i))"
+    by (rule product_prob_spaceI) (rule prob_space_centered_normal)
+  have targets: "PiM {..<k} (\<lambda>i. centered_normal (increment_variance (take k ts) i)) =
+      PiM {..<k} (\<lambda>i. centered_normal (increment_variance ts i))"
+    by (intro PiM_cong) (auto simp: k increment_variance_take)
+  have restricted: "distr (PiM {..<length ts}
+        (\<lambda>i. centered_normal (increment_variance ts i)))
+        (PiM {..<k} (\<lambda>i. centered_normal (increment_variance ts i)))
+        (\<lambda>w. restrict w {..<k}) =
+      PiM {..<k} (\<lambda>i. centered_normal (increment_variance ts i))"
+    by (rule sym, rule product_prob_space.distr_restrict[OF prod]) (use k in auto)
+  show ?thesis
+    unfolding increment_law_def
+    using k by (simp only: length_take min_absorb2 targets restricted)
+qed
+
+lemma gaussian_finite_law_prefix:
+  assumes k: "k \<le> length ts"
+  shows "distr (gaussian_finite_law ts) (PiM {..<k} (\<lambda>_. borel))
+    (\<lambda>w. restrict w {..<k}) = gaussian_finite_law (take k ts)"
+proof -
+  let ?B = "\<lambda>_. borel"
+  have length: "length (take k ts) = k" using k by simp
+  have measurable_restrict: "(\<lambda>w. restrict w {..<k}) \<in>
+      measurable (PiM {..<length ts} ?B) (PiM {..<k} ?B)"
+    by (rule measurable_restrict_subset) (use k in auto)
+  have measurable_sums: "partial_sums k \<in>
+      measurable (increment_law (take k ts)) (PiM {..<k} ?B)"
+    using measurable_partial_sums[of "take k ts"] by (simp only: length)
+  have target_sets: "sets (increment_law (take k ts)) = sets (PiM {..<k} ?B)"
+    by (simp only: sets_increment_law length)
+  have measurable_increments: "(\<lambda>w. restrict w {..<k}) \<in>
+      measurable (increment_law ts) (increment_law (take k ts))"
+    using measurable_restrict
+    by (simp only: measurable_cong_sets[OF sets_increment_law target_sets])
+  have "distr (gaussian_finite_law ts) (PiM {..<k} ?B)
+      (\<lambda>w. restrict w {..<k}) =
+    distr (increment_law ts) (PiM {..<k} ?B)
+      ((\<lambda>w. restrict w {..<k}) \<circ> partial_sums (length ts))"
+    unfolding gaussian_finite_law_def
+    by (rule distr_distr[OF measurable_restrict measurable_partial_sums])
+  also have "... = distr (increment_law ts) (PiM {..<k} ?B)
+      (partial_sums k \<circ> (\<lambda>w. restrict w {..<k}))"
+    using partial_sums_restrict[OF k] by (intro distr_cong) (auto simp: comp_def)
+  also have "... = distr (distr (increment_law ts) (increment_law (take k ts))
+      (\<lambda>w. restrict w {..<k})) (PiM {..<k} ?B) (partial_sums k)"
+    by (rule distr_distr[OF measurable_sums measurable_increments, symmetric])
+  also have "... = gaussian_finite_law (take k ts)"
+  proof -
+    have prefix: "distr (increment_law ts) (increment_law (take k ts))
+        (\<lambda>w. restrict w {..<k}) = increment_law (take k ts)"
+      using increment_law_prefix[OF k]
+      by (simp only: increment_law_def length)
+    show ?thesis by (simp only: prefix gaussian_finite_law_def length)
+  qed
+  finally show ?thesis .
+qed
+
+text \<open>Next: transfer independent increments to the partial-sum law,
+  and prove consistency under deletion of any time. Prove consistency for the
+  actual joint laws, not the AFP stochastic-process operation distributions
+  (which forms a product of one-dimensional marginals).\<close>
 
 end

@@ -14,7 +14,11 @@ separate from positive-variance density arguments.
    off the finite index set, as required by Isabelle's `PiM` space).
    The initial coordinate law, successive coordinate-increment laws,
    empty-list law and time-zero almost-sure property are proved. Still needed:
-   joint independence of increments and consistency under deletion.
+   independence of the raw product coordinates and restriction of both the
+   increment law and joint partial-sum law to any initial segment are proved
+   (including final-time deletion). Still needed: transfer independence to
+   increments under the partial-sum law and consistency for deleting an
+   intermediate time; the latter requires merging two independent normals.
 3. **Restriction/consistency**: for an ordered nonnegative list, delete a
    time and prove the restricted joint law agrees with the shorter list.
    The central case merges adjacent independent normals; the final-time
