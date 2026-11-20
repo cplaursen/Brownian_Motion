@@ -15,6 +15,8 @@ See `PLAN.md` for proved results and the next proof obligations.
 - AutoCorrode IC2: `~/fv/src/autocorrode`, commit
   `200f1acf2d264f2dedee33792b986ebe73c224a3`
 - Python environment for I/R: `~/fv/toolchains/ir-venv`
+- AFP infrastructure component: `hugo-0.152.0` (install with
+  `isabelle components hugo-0.152.0` if Isabelle reports it missing).
 
 ## Build
 

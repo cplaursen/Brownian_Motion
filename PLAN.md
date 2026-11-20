@@ -18,7 +18,12 @@ separate from positive-variance density arguments.
    independence of successive coordinate increments under the partial-sum law
    is proved for nonempty lists. Both laws restrict consistently to any initial
    segment, including final-time deletion. Still needed: intermediate-time
-   deletion, which requires merging two independent normals.
+   deletion of the *joint* law. Deletion maps on lists and coordinates are
+   defined; measurability of coordinate deletion, the unchanged
+   coordinate-increment laws, and the merged increment's one-dimensional
+   normal law are proved, including zero variance. Still needed: joint
+   independence after merging increments, then equality of the restricted
+   finite-dimensional measures.
 3. **Restriction/consistency**: for an ordered nonnegative list, delete a
    time and prove the restricted joint law agrees with the shorter list.
    The central case merges adjacent independent normals; the final-time

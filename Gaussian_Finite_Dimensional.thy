@@ -323,6 +323,257 @@ proof -
   show ?thesis using iff joint product by simp
 qed
 
+lemma gaussian_finite_law_independent_borel_increments:
+  assumes "ts \<noteq> []"
+  shows "prob_space.indep_vars (gaussian_finite_law ts) (\<lambda>_. borel)
+    (\<lambda>i w. coordinate_increments (length ts) w i) {..<length ts}"
+proof -
+  interpret P: prob_space "gaussian_finite_law ts" by (rule prob_space_gaussian_finite_law)
+  have independent: "P.indep_vars
+    (\<lambda>i. centered_normal (increment_variance ts i))
+    (\<lambda>i w. coordinate_increments (length ts) w i) {..<length ts}"
+    by (rule gaussian_finite_law_independent_increments[OF assms])
+  show ?thesis
+    using independent
+    by (simp add: P.indep_vars_def2 sets_centered_normal
+      cong: measurable_cong_sets)
+qed
+
+lemma gaussian_finite_law_coordinate_increment:
+  assumes i: "i < length ts"
+  shows "distr (gaussian_finite_law ts) borel
+    (\<lambda>w. coordinate_increments (length ts) w i) =
+    centered_normal (increment_variance ts i)"
+proof (cases i)
+  case 0
+  with i show ?thesis
+    by (simp add: coordinate_increments_def increment_variance_def
+      gaussian_finite_law_initial)
+next
+  case (Suc j)
+  with i gaussian_finite_law_increment[of "Suc j" ts] show ?thesis
+    by (simp add: coordinate_increments_def)
+qed
+
+lemma gaussian_finite_law_adjacent_independent:
+  assumes bound: "Suc i < length ts"
+  shows "prob_space.indep_var (gaussian_finite_law ts)
+    borel (\<lambda>w. coordinate_increments (length ts) w i)
+    borel (\<lambda>w. coordinate_increments (length ts) w (Suc i))"
+proof -
+  interpret P: prob_space "gaussian_finite_law ts" by (rule prob_space_gaussian_finite_law)
+  let ?X = "\<lambda>i w. coordinate_increments (length ts) w i"
+  have nonempty: "ts \<noteq> []" using bound by auto
+  have independent: "P.indep_vars (\<lambda>_. borel) ?X (insert i {Suc i})"
+    by (rule P.indep_vars_subset[OF gaussian_finite_law_independent_borel_increments[OF nonempty]])
+       (use bound in auto)
+  have "P.indep_var borel (?X i) borel (\<lambda>w. \<Sum>j\<in>{Suc i}. ?X j w)"
+    by (rule P.indep_vars_sum[OF _ _ independent]) simp_all
+  then show ?thesis by simp
+qed
+
+lemma gaussian_finite_law_adjacent_sum:
+  assumes sorted: "sorted ts" and nonnegative: "\<forall>t\<in>set ts. 0 \<le> t"
+    and bound: "Suc i < length ts"
+  shows "distr (gaussian_finite_law ts) borel
+    (\<lambda>w. coordinate_increments (length ts) w i +
+      coordinate_increments (length ts) w (Suc i)) =
+    centered_normal (increment_variance ts i + increment_variance ts (Suc i))"
+proof -
+  interpret P: prob_space "gaussian_finite_law ts" by (rule prob_space_gaussian_finite_law)
+  let ?X = "\<lambda>w. coordinate_increments (length ts) w i"
+  let ?Y = "\<lambda>w. coordinate_increments (length ts) w (Suc i)"
+  have independent: "P.indep_var borel ?X borel ?Y"
+    by (rule gaussian_finite_law_adjacent_independent[OF bound])
+  have measurable_X: "?X \<in> borel_measurable (gaussian_finite_law ts)"
+    using independent unfolding P.indep_var_def P.indep_vars_def2
+    by (auto split: bool.splits)
+  have measurable_Y: "?Y \<in> borel_measurable (gaussian_finite_law ts)"
+    using independent unfolding P.indep_var_def P.indep_vars_def2
+    by (auto split: bool.splits)
+  have i: "i < length ts" using bound by simp
+  show ?thesis
+    by (rule centered_normal_add[OF prob_space_gaussian_finite_law independent
+      measurable_X measurable_Y
+      increment_variance_nonnegative[OF sorted nonnegative i]
+      increment_variance_nonnegative[OF sorted nonnegative bound]
+      gaussian_finite_law_coordinate_increment[OF i]
+      gaussian_finite_law_coordinate_increment[OF bound]])
+qed
+
+definition delete_time :: "real list \<Rightarrow> nat \<Rightarrow> real list" where
+  "delete_time ts j = take j ts @ drop (Suc j) ts"
+
+lemma delete_time_length:
+  assumes "j < length ts"
+  shows "length (delete_time ts j) = length ts - 1"
+  using assms by (simp add: delete_time_def)
+
+lemma delete_time_nth:
+  assumes "j < length ts" "i < length (delete_time ts j)"
+  shows "delete_time ts j ! i = (if i < j then ts ! i else ts ! Suc i)"
+  using assms by (auto simp: delete_time_def nth_append nth_drop)
+
+lemma increment_variance_delete_time_merged:
+  assumes bound: "Suc j < length ts"
+  shows "increment_variance (delete_time ts j) j =
+    increment_variance ts j + increment_variance ts (Suc j)"
+proof -
+  have j: "j < length ts" using bound by simp
+  have len: "length (delete_time ts j) = length ts - 1"
+    by (rule delete_time_length[OF j])
+  have idx: "j < length (delete_time ts j)" using bound len by simp
+  have curr: "delete_time ts j ! j = ts ! Suc j"
+    using delete_time_nth[OF j idx] by simp
+  show ?thesis
+  proof (cases j)
+    case 0
+    have nonempty: "ts \<noteq> []" using bound by auto
+    from 0 bound len curr nonempty show ?thesis
+      by (simp add: increment_variance_def)
+  next
+    case (Suc k)
+    have prev: "delete_time ts j ! (j - 1) = ts ! (j - 1)"
+      using delete_time_nth[OF j, of "j - 1"] Suc idx by simp
+    with Suc bound len curr idx show ?thesis
+      by (simp add: increment_variance_def)
+  qed
+qed
+
+definition delete_coordinate :: "nat \<Rightarrow> nat \<Rightarrow> (nat \<Rightarrow> real) \<Rightarrow> nat \<Rightarrow> real" where
+  "delete_coordinate n j w i =
+    (if i < n - 1 then w (if i < j then i else Suc i) else undefined)"
+
+lemma delete_coordinate_merged_increment:
+  assumes bound: "Suc j < n"
+  shows "coordinate_increments (n - 1) (delete_coordinate n j w) j =
+    coordinate_increments n w j + coordinate_increments n w (Suc j)"
+proof (cases j)
+  case 0
+  have idx: "j < n - 1" using bound by simp
+  with 0 bound show ?thesis
+    by (simp add: coordinate_increments_def delete_coordinate_def)
+next
+  case (Suc k)
+  have idx: "j < n - 1" using bound by simp
+  with Suc bound show ?thesis
+    by (simp add: coordinate_increments_def delete_coordinate_def)
+qed
+
+lemma increment_variance_delete_time_unaffected:
+  assumes j: "j < length ts" and i: "i < length (delete_time ts j)"
+    and different: "i \<noteq> j"
+  shows "increment_variance (delete_time ts j) i =
+    increment_variance ts (if i < j then i else Suc i)"
+proof -
+  have len: "length (delete_time ts j) = length ts - 1"
+    by (rule delete_time_length[OF j])
+  have bound: "Suc i < length ts" using i len by simp
+  have curr: "delete_time ts j ! i = (if i < j then ts ! i else ts ! Suc i)"
+    by (rule delete_time_nth[OF j i])
+  show ?thesis
+  proof (cases i)
+    case 0
+    have nonempty: "ts \<noteq> []" using j by auto
+    from 0 different i len bound curr nonempty show ?thesis
+      by (simp add: increment_variance_def)
+  next
+    case (Suc k)
+    have prev: "delete_time ts j ! k = (if k < j then ts ! k else ts ! Suc k)"
+      by (rule delete_time_nth[OF j]) (use i Suc in auto)
+    from Suc different i len bound curr prev show ?thesis
+      by (auto simp: increment_variance_def)
+  qed
+qed
+
+lemma delete_coordinate_unaffected_increment:
+  assumes j: "j < length ts" and i: "i < length (delete_time ts j)"
+    and different: "i \<noteq> j"
+  shows "coordinate_increments (length (delete_time ts j))
+      (delete_coordinate (length ts) j w) i =
+    coordinate_increments (length ts) w (if i < j then i else Suc i)"
+proof -
+  have len: "length (delete_time ts j) = length ts - 1"
+    by (rule delete_time_length[OF j])
+  have bound: "Suc i < length ts" using i len by simp
+  show ?thesis using i different len bound
+    by (cases i) (auto simp: coordinate_increments_def delete_coordinate_def)
+qed
+
+lemma measurable_delete_coordinate:
+  assumes j: "j < length ts"
+  shows "delete_coordinate (length ts) j \<in>
+    measurable (PiM {..<length ts} (\<lambda>_. borel))
+      (PiM {..<length (delete_time ts j)} (\<lambda>_. borel))"
+proof (rule measurable_PiM_single')
+  fix i assume i: "i \<in> {..<length (delete_time ts j)}"
+  have len: "length (delete_time ts j) = length ts - 1"
+    by (rule delete_time_length[OF j])
+  have idx: "(if i < j then i else Suc i) < length ts"
+    using i len by auto
+  show "(\<lambda>w. delete_coordinate (length ts) j w i) \<in>
+    borel_measurable (PiM {..<length ts} (\<lambda>_. borel))"
+    using i len idx by (simp add: delete_coordinate_def measurable_component_singleton)
+next
+  show "delete_coordinate (length ts) j \<in>
+    space (PiM {..<length ts} (\<lambda>_. borel)) \<rightarrow>
+      (\<Pi>\<^sub>E i\<in>{..<length (delete_time ts j)}. space borel)"
+    using delete_time_length[OF j]
+    by (auto simp: delete_coordinate_def space_PiM PiE_iff split: if_splits)
+qed
+
+lemma gaussian_finite_law_deleted_time_unaffected_increment:
+  assumes j: "j < length ts" and i: "i < length (delete_time ts j)"
+    and different: "i \<noteq> j"
+  shows "distr (gaussian_finite_law ts) borel
+    (\<lambda>w. coordinate_increments (length (delete_time ts j))
+      (delete_coordinate (length ts) j w) i) =
+    centered_normal (increment_variance (delete_time ts j) i)"
+proof -
+  have old: "(if i < j then i else Suc i) < length ts"
+    using i delete_time_length[OF j] by auto
+  have "distr (gaussian_finite_law ts) borel
+    (\<lambda>w. coordinate_increments (length (delete_time ts j))
+      (delete_coordinate (length ts) j w) i) =
+    distr (gaussian_finite_law ts) borel
+      (\<lambda>w. coordinate_increments (length ts) w
+        (if i < j then i else Suc i))"
+    using delete_coordinate_unaffected_increment[OF j i different]
+    by (intro distr_cong) auto
+  also have "... = centered_normal
+    (increment_variance ts (if i < j then i else Suc i))"
+    by (rule gaussian_finite_law_coordinate_increment[OF old])
+  also have "... = centered_normal (increment_variance (delete_time ts j) i)"
+    by (simp only: increment_variance_delete_time_unaffected[OF j i different])
+  finally show ?thesis .
+qed
+
+lemma gaussian_finite_law_deleted_time_merged_increment:
+  assumes sorted: "sorted ts" and nonnegative: "\<forall>t\<in>set ts. 0 \<le> t"
+    and bound: "Suc j < length ts"
+  shows "distr (gaussian_finite_law ts) borel
+    (\<lambda>w. coordinate_increments (length (delete_time ts j))
+      (delete_coordinate (length ts) j w) j) =
+    centered_normal (increment_variance (delete_time ts j) j)"
+proof -
+  have len: "length (delete_time ts j) = length ts - 1"
+    by (rule delete_time_length) (use bound in auto)
+  have "distr (gaussian_finite_law ts) borel
+    (\<lambda>w. coordinate_increments (length (delete_time ts j))
+      (delete_coordinate (length ts) j w) j) =
+    distr (gaussian_finite_law ts) borel
+      (\<lambda>w. coordinate_increments (length ts) w j +
+        coordinate_increments (length ts) w (Suc j))"
+    using delete_coordinate_merged_increment[OF bound]
+    by (intro distr_cong) (auto simp: len)
+  also have "... = centered_normal
+    (increment_variance ts j + increment_variance ts (Suc j))"
+    by (rule gaussian_finite_law_adjacent_sum[OF sorted nonnegative bound])
+  also have "... = centered_normal (increment_variance (delete_time ts j) j)"
+    by (simp only: increment_variance_delete_time_merged[OF bound])
+  finally show ?thesis .
+qed
+
 lemma partial_sums_restrict:
   assumes "k \<le> n"
   shows "restrict (partial_sums n w) {..<k} =
@@ -413,9 +664,9 @@ corollary gaussian_finite_law_butlast:
   using gaussian_finite_law_prefix[of "length ts - 1" ts] assms
   by (simp add: butlast_conv_take)
 
-text \<open>Next: merge adjacent independent normals to prove consistency
-  when deleting an intermediate time. Prove consistency for the actual joint
-  laws, not the AFP stochastic-process operation distributions (which forms a
-  product of one-dimensional marginals).\<close>
+text \<open>Next: show independence of the unchanged and merged increments,
+  then use their joint product law to prove intermediate-time deletion for
+  the actual finite-dimensional laws. AFP stochastic-process distributions
+  form a product of marginals, not the joint law.\<close>
 
 end
