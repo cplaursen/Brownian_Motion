@@ -1,0 +1,60 @@
+# Brownian motion in Isabelle/HOL
+
+A solo-work scaffold for constructing Brownian motion from consistent Gaussian
+finite-dimensional laws, then applying the AFP Kolmogorov-Chentsov theorem.
+There are **no new axioms, `sorry` proofs, or claimed construction theorems** here.
+Established results so far include normal-law probability and moments, and
+probability of the finite-dimensional increment and partial-sum laws.
+See `PLAN.md` for proved results and the next proof obligations.
+
+## Toolchain
+
+- Isabelle2025-2: `~/fv/toolchains/isabelle/Isabelle2025-2`
+- AFP `mirror-afp-2025-1` checkout: `~/fv/toolchains/afp`, commit
+  `e7a42314394372a8b3ba724204eccfb4b7500f7f`
+- AutoCorrode IC2: `~/fv/src/autocorrode`, commit
+  `200f1acf2d264f2dedee33792b986ebe73c224a3`
+- Python environment for I/R: `~/fv/toolchains/ir-venv`
+
+## Build
+
+```sh
+ISA="$HOME/fv/toolchains/isabelle/Isabelle2025-2/bin/isabelle"
+"$ISA" build -b -j 1 -o threads=4 -d "$PWD" Brownian_Motion
+```
+
+Run that from this directory. The AFP `Kolmogorov_Chentsov` heap is a parent;
+its initial build is recorded in `~/fv/toolchains/kolmogorov-chentsov-build.log`.
+
+The IC2 server named `brownian` now runs this project session. To restart it
+later, when no checks or REPLs are active:
+
+```sh
+ISA="$HOME/fv/toolchains/isabelle/Isabelle2025-2/bin/isabelle"
+"$ISA" ic2 server stop -n brownian
+PATH="$HOME/fv/toolchains/ir-venv/bin:$PATH" \
+  "$ISA" ic2 server start --daemon -N -n brownian -l Brownian_Motion -d "$PWD" -o threads=8
+"$ISA" ic2 server status
+```
+
+This is stock I/R: **do not use concurrent sledgehammer calls**. Raw
+`isabelle ic2 check` submission is not a proof-success exit code; inspect
+`isabelle ic2 check status -n brownian` for the final result.
+
+## Theory order
+
+1. `Gaussian_Increments.thy`: a centred normal law indexed by **variance**;
+   the existing `normal_density` is indexed by **standard deviation**.
+2. `Gaussian_Finite_Dimensional.thy`: independent increment laws and the
+   partial-sum pushforward on a finite list of times.
+3. `Gaussian_Process.thy`: finite-subset indexing, projective consistency,
+   extension to a process and its independent increments.
+4. `Brownian_Motion.thy`: fourth-moment estimate, KC, and preservation of
+   finite-dimensional properties under modification.
+
+The next mathematical tasks are the coordinate-increment laws and consistency
+when deleting an intermediate
+time: summing two independent increments must have the normal law whose
+variance is the sum of theirs. The zero-time case needs its own degenerate
+law. List-indexed laws are an intermediate representation; Isabelle's
+projective-family locale uses finite **sets** of time indices.
