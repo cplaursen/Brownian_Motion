@@ -16,7 +16,7 @@ separate from positive-variance density arguments.
    empty-list law and time-zero almost-sure property are proved. Still needed:
    independence of the raw product coordinates and restriction of both the
    increment law and joint partial-sum law to any initial segment are proved
-   (including final-time deletion). Still needed: transfer independence to
+   (including an explicit final-time deletion corollary). Still needed: transfer independence to
    increments under the partial-sum law and consistency for deleting an
    intermediate time; the latter requires merging two independent normals.
 3. **Restriction/consistency**: for an ordered nonnegative list, delete a

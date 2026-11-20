@@ -26,15 +26,19 @@ ISA="$HOME/fv/toolchains/isabelle/Isabelle2025-2/bin/isabelle"
 Run that from this directory. The AFP `Kolmogorov_Chentsov` heap is a parent;
 its initial build is recorded in `~/fv/toolchains/kolmogorov-chentsov-build.log`.
 
-The IC2 server named `brownian` now runs this project session. To restart it
-later, when no checks or REPLs are active:
+Use the IC2 server named `brownian` with the **parent** session
+`Kolmogorov_Chentsov`, so it checks the project theories from source. Using a
+`Brownian_Motion` heap instead can silently leave those theories in the
+background and report success without rechecking edits. To restart, when no
+checks or REPLs are active:
 
 ```sh
 ISA="$HOME/fv/toolchains/isabelle/Isabelle2025-2/bin/isabelle"
 "$ISA" ic2 server stop -n brownian
 PATH="$HOME/fv/toolchains/ir-venv/bin:$PATH" \
-  "$ISA" ic2 server start --daemon -N -n brownian -l Brownian_Motion -d "$PWD" -o threads=8
-"$ISA" ic2 server status
+  "$ISA" ic2 server start --daemon -N -n brownian -l Kolmogorov_Chentsov -d "$PWD" -o threads=4
+"$ISA" ic2 check -n brownian "$PWD/Brownian_Motion.thy" --command-timeout 10
+"$ISA" ic2 check status -n brownian
 ```
 
 This is stock I/R: **do not use concurrent sledgehammer calls**. Raw

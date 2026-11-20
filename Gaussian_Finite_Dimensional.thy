@@ -186,6 +186,38 @@ proof -
   show ?thesis using iff law marginals by simp
 qed
 
+definition coordinate_increments :: "nat \<Rightarrow> (nat \<Rightarrow> real) \<Rightarrow> nat \<Rightarrow> real" where
+  "coordinate_increments n w i =
+    (if i < n then (if i = 0 then w 0 else w i - w (i - 1)) else undefined)"
+
+lemma coordinate_increments_partial_sums:
+  "coordinate_increments n (partial_sums n w) = restrict w {..<n}"
+proof (rule ext)
+  fix i
+  have initial: "0 < n \<Longrightarrow> partial_sums n w 0 = w 0"
+    by (simp add: partial_sums_def)
+  show "coordinate_increments n (partial_sums n w) i = restrict w {..<n} i"
+  proof (cases "i < n")
+    case False
+    then show ?thesis by (simp add: coordinate_increments_def restrict_def)
+  next
+    case True
+    show ?thesis
+    proof (cases "i = 0")
+      case True
+      with \<open>i < n\<close> show ?thesis
+        by (simp add: coordinate_increments_def restrict_def initial)
+    next
+      case False
+      with True have pos: "0 < i" by simp
+      have step: "partial_sums n w i - partial_sums n w (i - 1) = w i"
+        by (rule partial_sums_increment[OF pos True])
+      with True False show ?thesis
+        by (simp add: coordinate_increments_def restrict_def)
+    qed
+  qed
+qed
+
 lemma partial_sums_restrict:
   assumes "k \<le> n"
   shows "restrict (partial_sums n w) {..<k} =
@@ -266,6 +298,15 @@ proof -
   qed
   finally show ?thesis .
 qed
+
+corollary gaussian_finite_law_butlast:
+  assumes "ts \<noteq> []"
+  shows "distr (gaussian_finite_law ts)
+    (PiM {..<length (butlast ts)} (\<lambda>_. borel))
+    (\<lambda>w. restrict w {..<length (butlast ts)}) =
+    gaussian_finite_law (butlast ts)"
+  using gaussian_finite_law_prefix[of "length ts - 1" ts] assms
+  by (simp add: butlast_conv_take)
 
 text \<open>Next: transfer independent increments to the partial-sum law,
   and prove consistency under deletion of any time. Prove consistency for the
