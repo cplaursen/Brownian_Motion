@@ -6,8 +6,9 @@ separate from positive-variance density arguments.
 
 1. **Normal laws** (`Gaussian_Increments.thy`): probability space, Borel sets,
    integrability of every natural-number moment, mean zero and fourth moment
-   `3 * v^2` are proved for nonnegative variance. Still needed: the
-   sum-of-independent-normals result, especially when one variance is zero.
+   `3 * v^2` are proved for nonnegative variance. The sum of two independent
+   centered normals has summed variance, including either zero-variance case
+   (given measurable coordinate maps and their laws).
 2. **Finite ordered times** (`Gaussian_Finite_Dimensional.thy`): both
    `increment_law ts` and its partial-sum pushforward are proved probability
    measures. The partial-sum map is proved measurable (and uses `undefined`

@@ -108,4 +108,86 @@ next
   finally show ?thesis .
 qed
 
+lemma centered_normal_add_positive:
+  assumes prob: "prob_space M"
+    and indep: "prob_space.indep_var M borel X borel Y"
+    and measurable_X: "X \<in> borel_measurable M"
+    and measurable_Y: "Y \<in> borel_measurable M"
+    and v: "0 < v" and w: "0 < w"
+    and X: "distr M borel X = centered_normal v"
+    and Y: "distr M borel Y = centered_normal w"
+  shows "distr M borel (\<lambda>z. X z + Y z) = centered_normal (v + w)"
+proof -
+  interpret P: prob_space M by (rule prob)
+  have eq_X: "distr M lborel X = distr M borel X"
+    by (rule distr_cong) (simp_all add: measurable_X)
+  have eq_Y: "distr M lborel Y = distr M borel Y"
+    by (rule distr_cong) (simp_all add: measurable_Y)
+  have distributed_X: "distributed M lborel X (normal_density 0 (sqrt v))"
+    using X v measurable_X
+    by (simp add: distributed_def centered_normal_def normal_density_nonneg eq_X)
+  have distributed_Y: "distributed M lborel Y (normal_density 0 (sqrt w))"
+    using Y w measurable_Y
+    by (simp add: distributed_def centered_normal_def normal_density_nonneg eq_Y)
+  have distributed_sum: "distributed M lborel (\<lambda>z. X z + Y z)
+    (normal_density 0 (sqrt (v + w)))"
+    using P.add_indep_normal[OF indep _ _ distributed_X distributed_Y]
+      v w
+    by (simp add: power2_eq_square)
+  have eq_sum: "distr M borel (\<lambda>z. X z + Y z) =
+      distr M lborel (\<lambda>z. X z + Y z)"
+    by (rule distr_cong) (simp_all add: measurable_X measurable_Y)
+  show ?thesis
+    using distributed_distr_eq_density[OF distributed_sum] v w
+    by (simp add: centered_normal_def eq_sum)
+qed
+
+lemma centered_normal_add:
+  assumes prob: "prob_space M"
+    and indep: "prob_space.indep_var M borel X borel Y"
+    and measurable_X: "X \<in> borel_measurable M"
+    and measurable_Y: "Y \<in> borel_measurable M"
+    and v: "0 \<le> v" and w: "0 \<le> w"
+    and X: "distr M borel X = centered_normal v"
+    and Y: "distr M borel Y = centered_normal w"
+  shows "distr M borel (\<lambda>z. X z + Y z) = centered_normal (v + w)"
+proof (cases "v = 0")
+  case True
+  have ae: "AE z in M. X z = 0"
+  proof (rule AE_distrD[OF measurable_X])
+    have ae_zero: "AE x in return borel (0::real). x = 0"
+      by (subst AE_return) (auto simp: Measurable.pred_def)
+    have law0: "distr M borel X = return borel 0" using X True by simp
+    show "AE x in distr M borel X. x = 0"
+      using ae_zero by (simp only: law0)
+  qed
+  have eq: "distr M borel (\<lambda>z. X z + Y z) = distr M borel Y"
+    by (rule distr_cong_AE[OF refl refl])
+       (use ae measurable_X measurable_Y in \<open>auto intro: borel_measurable_add\<close>)
+  show ?thesis using True Y eq by simp
+next
+  case v_pos: False
+  show ?thesis
+  proof (cases "w = 0")
+    case True
+    have ae: "AE z in M. Y z = 0"
+    proof (rule AE_distrD[OF measurable_Y])
+      have ae_zero: "AE y in return borel (0::real). y = 0"
+        by (subst AE_return) (auto simp: Measurable.pred_def)
+      have law0: "distr M borel Y = return borel 0" using Y True by simp
+      show "AE y in distr M borel Y. y = 0"
+        using ae_zero by (simp only: law0)
+    qed
+    have eq: "distr M borel (\<lambda>z. X z + Y z) = distr M borel X"
+      by (rule distr_cong_AE[OF refl refl])
+         (use ae measurable_X measurable_Y in \<open>auto intro: borel_measurable_add\<close>)
+    show ?thesis using True X eq by simp
+  next
+    case False
+    with v_pos v w have "0 < v" "0 < w" by auto
+    then show ?thesis
+      by (rule centered_normal_add_positive[OF prob indep measurable_X measurable_Y _ _ X Y])
+  qed
+qed
+
 end
