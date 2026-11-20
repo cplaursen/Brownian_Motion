@@ -128,22 +128,22 @@ lemma gaussian_finite_law_increment:
   shows "distr (gaussian_finite_law ts) borel (\<lambda>w. w i - w (i - 1)) =
     centered_normal (increment_variance ts i)"
 proof -
-  have first: "(\<lambda>w. w i) \<in>
+  have first: "(\<lambda>w :: nat \<Rightarrow> real. w i) \<in>
       borel_measurable (PiM {..<length ts} (\<lambda>_. borel))"
     by (rule measurable_component_singleton) (use i in auto)
-  have second: "(\<lambda>w. w (i - 1)) \<in>
+  have second: "(\<lambda>w :: nat \<Rightarrow> real. w (i - 1)) \<in>
       borel_measurable (PiM {..<length ts} (\<lambda>_. borel))"
     by (rule measurable_component_singleton) (use i in auto)
-  have coord: "(\<lambda>w. w i - w (i - 1)) \<in>
+  have coord: "(\<lambda>w :: nat \<Rightarrow> real. w i - w (i - 1)) \<in>
       borel_measurable (PiM {..<length ts} (\<lambda>_. borel))"
-    using first second by (metis (no_types, lifting) borel_measurable_diff)
+    using first second by (rule borel_measurable_diff)
   have "distr (gaussian_finite_law ts) borel (\<lambda>w. w i - w (i - 1)) =
         distr (increment_law ts) borel
           ((\<lambda>w. w i - w (i - 1)) \<circ> partial_sums (length ts))"
     unfolding gaussian_finite_law_def
     by (rule distr_distr[OF coord measurable_partial_sums])
   also have "... = distr (increment_law ts) borel (\<lambda>w. w i)"
-    using i by (intro distr_cong) (auto simp: partial_sums_increment)
+    using partial_sums_increment[OF i] by (intro distr_cong) (auto simp: comp_def)
   also have "... = centered_normal (increment_variance ts i)"
     using increment_law_component[OF i(2)] by (simp cong: distr_cong)
   finally show ?thesis .

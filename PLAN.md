@@ -5,14 +5,16 @@ and the `Brownian_Motion` session builds. Keep degenerate time intervals
 separate from positive-variance density arguments.
 
 1. **Normal laws** (`Gaussian_Increments.thy`): probability space, Borel sets,
-   mean zero and fourth moment `3 * v^2` are proved for nonnegative variance.
-   Still needed: integrability where required and the sum-of-independent-normals
-   result, especially when one variance is zero.
+   integrability of every natural-number moment, mean zero and fourth moment
+   `3 * v^2` are proved for nonnegative variance. Still needed: the
+   sum-of-independent-normals result, especially when one variance is zero.
 2. **Finite ordered times** (`Gaussian_Finite_Dimensional.thy`): both
    `increment_law ts` and its partial-sum pushforward are proved probability
    measures. The partial-sum map is proved measurable (and uses `undefined`
    off the finite index set, as required by Isabelle's `PiM` space).
-   Still needed: coordinate-increment laws and the `[]`/time-zero cases.
+   The initial coordinate law, successive coordinate-increment laws,
+   empty-list law and time-zero almost-sure property are proved. Still needed:
+   joint independence of increments and consistency under deletion.
 3. **Restriction/consistency**: for an ordered nonnegative list, delete a
    time and prove the restricted joint law agrees with the shorter list.
    The central case merges adjacent independent normals; the final-time

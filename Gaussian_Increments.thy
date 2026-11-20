@@ -35,6 +35,21 @@ qed
 lemma sets_centered_normal [simp]: "sets (centered_normal v) = sets borel"
   by (simp add: centered_normal_def)
 
+lemma integrable_centered_normal_moment:
+  assumes "0 \<le> v"
+  shows "integrable (centered_normal v) (\<lambda>x. x^k)"
+proof (cases "v = 0")
+  case True
+  then show ?thesis
+    by (intro integrableI_bounded) (simp_all add: nn_integral_return)
+next
+  case False
+  with assms have "0 < v" by simp
+  then show ?thesis
+    using integrable_normal_moment[of "sqrt v" 0 k]
+    by (simp add: centered_normal_def integrable_density normal_density_nonneg)
+qed
+
 lemma centered_normal_mean:
   assumes "0 \<le> v"
   shows "(\<integral>x. x \<partial>centered_normal v) = 0"
