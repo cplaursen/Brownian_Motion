@@ -1,0 +1,48 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{isabelle,isabellesym}
+\usepackage[english]{babel}
+\usepackage{amsmath}
+\usepackage{amssymb}
+
+% This must be the last package loaded.
+\usepackage{pdfsetup}
+
+\urlstyle{rm}
+\isabellestyle{it}
+
+\begin{document}
+
+\title{Brownian Motion from Consistent Gaussian Laws}
+\author{Christian Pardillo-Laursen and Simon Foster}
+\maketitle
+
+\begin{abstract}
+We construct Brownian motion on the nonnegative real time axis in
+Isabelle/HOL.  Independent centred normal increments determine Gaussian
+finite-dimensional joint laws.  We prove their consistency under restriction
+to arbitrary finite sets of times and obtain a stochastic process from the
+Polish projective-limit theorem.  A fourth-moment estimate allows us to apply
+the AFP Kolmogorov--Chentsov theorem to obtain a modification with locally
+H\"older-continuous paths.  The named modification starts at zero almost
+surely, has independent normal increments, and retains the prescribed joint
+laws.  We also prove Brownian scale invariance, including equality of the
+full path-space laws of $t \mapsto B(ct)/\sqrt{c}$ and $t \mapsto B(t)$ for
+every $c>0$.
+
+The development follows the standard probabilistic construction described
+by Klenke~\cite{klenke2020} and builds on the AFP formalisation of
+Kolmogorov--Chentsov by Pardillo-Laursen and Foster~\cite{kolmogorov-chentsov-afp}.
+\end{abstract}
+
+\tableofcontents
+
+\parindent 0pt\parskip 0.5ex
+
+\input{session}
+
+\vspace{4ex}
+\bibliographystyle{abbrv}
+\bibliography{root}
+
+\end{document}

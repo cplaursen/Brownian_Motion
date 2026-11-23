@@ -989,8 +989,8 @@ proof -
     by (simp only: gaussian_process_source proc0)
 qed
 
-text \<open>The process starts at zero almost surely. Next: transfer the
-  normal law and joint independence of its increments, then prove the
-  fourth-moment bound for Kolmogorov-Chentsov.\<close>
+text \<open>The projective-limit process starts at zero almost surely. Its
+  independent normal increments are established above; the fourth-moment
+  bound and continuous modification follow in the final theory.\<close>
 
 end

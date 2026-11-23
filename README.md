@@ -37,10 +37,36 @@ ISA="$HOME/fv/toolchains/isabelle/Isabelle2026/bin/isabelle"
 ```
 
 This full build succeeded, including the 2026 HOL-Analysis, HOL-Probability,
-AFP `Kolmogorov_Chentsov`, and `Brownian_Motion` sessions, without changing
-any theory files. Isabelle2026 and the matching AFP checkout were installed
-alongside the earlier versions. The 2025-2 AFP parent build is recorded in
+AFP `Kolmogorov_Chentsov`, and `Brownian_Motion` sessions. Isabelle2026 and
+the matching AFP checkout were installed alongside the earlier versions.
+The 2025-2 AFP parent build is recorded in
 `~/fv/toolchains/kolmogorov-chentsov-build.log`.
+
+## AFP submission
+
+The `ROOT` file declares one AFP session with a 600-second timeout and a
+proof document in `document/root.tex`, with sources in `document/root.bib`.
+The [AFP-required PDF build](https://isa-afp.org/submission/) succeeds:
+
+```sh
+ISA="$HOME/fv/toolchains/isabelle/Isabelle2026/bin/isabelle"
+"$ISA" build -v -o browser_info -o 'document=pdf' \
+  -o 'document_variants=document:outline=/proof,/ML' \
+  -d "$HOME/fv/toolchains/afp-2026/thys/Kolmogorov_Chentsov" -D "$PWD"
+"$ISA" lint -o lint_bundles=afp_mandatory \
+  -d "$HOME/fv/toolchains/afp-2026/thys/Kolmogorov_Chentsov" -D "$PWD"
+```
+
+The resulting PDF is at
+`~/.isabelle/Isabelle2026/browser_info/AFP/Brownian_Motion/document.pdf`.
+Both commands succeeded; the AFP mandatory linter emitted no findings.
+Use the abstract in `document/root.tex` for the submission form. Confirm the
+listed authors and their preferred affiliation/contact information before
+submitting. A minimal submission archive is available at
+`../Brownian_Motion-afp.tar.gz` (seven files: `ROOT`, four theories, and two
+document sources); it also passed an isolated Isabelle2026 PDF build after
+extraction. The Git history and local build notes in `PLAN.md` are not part
+of that archive.
 
 The following IC2 instructions are for the earlier **Isabelle2025-2**
 installation; the Isabelle2026 verification above used a full session build.

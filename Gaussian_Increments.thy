@@ -4,7 +4,7 @@ begin
 
 section \<open>Normal laws for increments\<close>
 
-text \<open>HOL-Probability's normal_density takes a standard deviation, not a variance.
+text \<open>HOL-Probability's @{const normal_density} takes a standard deviation, not a variance.
   The zero-variance case is a point mass; no zero-standard-deviation density is used.
   The negative-variance branch makes this a total measure-valued function, but
   subsequent theorems about Gaussian increments will assume nonnegative variances.\<close>
