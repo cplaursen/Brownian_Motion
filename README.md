@@ -8,7 +8,8 @@ increments. `brownian_continuous_modification` proves existence of a locally
 Hölder-continuous modification preserving those Brownian properties. The
 named `brownian_process` has those properties and the same Gaussian joint
 laws; its Brownian scale invariance holds as an equality of path-space laws.
-See `PLAN.md` for the proof inventory.
+See [`THEOREM_OVERVIEW.md`](THEOREM_OVERVIEW.md) for a theorem-by-theorem
+Isabelle/pen-and-paper guide, or `PLAN.md` for the proof inventory.
 
 ## Toolchain
 
