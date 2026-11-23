@@ -23,21 +23,26 @@
    normal law (including zero variance) and joint independence from the
    unaffected increments are proved. Final-time deletion uses the prefix law.
 
+4. **Finite time sets and extension** (`Gaussian_Process.thy`):
+   `gaussian_set_law` reindexes the sorted, distinct time list to a finite
+   subset of `{0..} :: real set`. Its probability-space and product-sigma-
+   algebra properties, one-time deletion and consistency under *all* finite-
+   set inclusions are proved. `projective_family` and `polish_projective`
+   are interpreted. The Polish projective limit `gaussian_path_law` is a
+   probability measure with the prescribed finite-dimensional **joint** laws.
+5. **Process packaging, partially done** (`Gaussian_Process.thy`):
+   `gaussian_process` is an AFP `stochastic_process` with source
+   `gaussian_path_law`, index `{0..}`, target `borel` and coordinate maps
+   `w ↦ w t` on the index set. Its finite-dimensional joint law is proved
+   to be `gaussian_set_law`.
+
 ## Left to prove (in dependency order)
 
-4. **Finite time sets / projective consistency** (`Gaussian_Process.thy`):
-   define laws indexed by finite subsets of `{0..} :: real set` via sorted
-   distinct lists and coordinate reindexing. Show they are probability laws
-   with the correct product sigma-algebras. Lift list deletion to restriction
-   along *arbitrary finite-set inclusions* (iterating single-time deletions),
-   with the correct measurable coordinate projections. Interpret the
-   `projective_family` locale and construct the path-space measure.
-5. **Gaussian process** (`Gaussian_Process.thy`): package coordinate maps as an
-   AFP `stochastic_process` indexed by `{0..}` with target `borel`. Transfer
-   finite-dimensional **joint** laws to its coordinates; prove `B 0 = 0`
-   almost surely and the appropriate independent normal-increment statements.
-   These claims are not yet process-level theorems.
-6. **Continuous Brownian modification** (`Brownian_Motion.thy`): derive the
+6. **Process-level properties** (`Gaussian_Process.thy`): prove `B 0 = 0`
+   almost surely; transfer ordered-time increment laws and joint independence
+   to arbitrary finite sequences of nonnegative times, including the normal
+   law for intervals of zero length.
+7. **Continuous Brownian modification** (`Brownian_Motion.thy`): derive the
    process increment fourth moment `3 * |t-s|^2`. Apply
    `Kolmogorov_Chentsov` with `a = 4`, `b = 1`, `C = 3`, and
    `0 < gamma < 1/4`; transfer the initial value, joint laws and independent
@@ -47,9 +52,9 @@
 
 - AutoCorrode IC2 (server `brownian`, parent session `Kolmogorov_Chentsov`)
   has successfully checked `Brownian_Motion.thy` and all its imports after
-  the list-deletion proof; `Gaussian_Finite_Dimensional.thy` has zero
-  `sorry`/`oops`. This is a source check, **not** a fresh full session build;
-  the last reported full build predates the recent list-consistency proofs.
+  the finite-set and process-packaging proofs. This is a source check,
+  **not** a fresh full session build; the last reported full build predates
+  these recent results.
   Do not mark the overall construction complete before the `Brownian_Motion`
   session builds without `sorry` or new axioms. Use IC2 for proof iteration.
 - Keep zero-variance intervals separate from positive-variance density

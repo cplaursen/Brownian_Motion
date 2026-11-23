@@ -4,8 +4,8 @@ A solo-work scaffold for constructing Brownian motion from consistent Gaussian
 finite-dimensional laws, then applying the AFP Kolmogorov-Chentsov theorem.
 There are **no new axioms, `sorry` proofs, or claimed construction theorems** here.
 Established results so far include normal-law moments, independent finite-
-dimensional increments, and joint-law consistency under deletion of any
-time from an ordered nonnegative list.
+dimensional increments, joint-law consistency for all finite nonnegative time
+sets, and a projective-limit Gaussian process with those joint laws.
 See `PLAN.md` for proved results and the next proof obligations.
 
 ## Toolchain
@@ -59,6 +59,6 @@ This is stock I/R: **do not use concurrent sledgehammer calls**. Raw
 4. `Brownian_Motion.thy`: fourth-moment estimate, KC, and preservation of
    finite-dimensional properties under modification.
 
-The next mathematical task is lifting list-indexed joint laws and deletion
-consistency to finite **sets** of time indices for Isabelle's projective-family
-locale. The process and its continuous modification have not been constructed.
+The next mathematical tasks are proving almost-sure initial value and
+independent normal increments at the process level, then constructing its
+continuous modification. See `PLAN.md` for exact proof obligations.
