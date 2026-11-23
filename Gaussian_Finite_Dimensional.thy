@@ -889,6 +889,114 @@ next
   show ?thesis using prefix by (simp only: ds dc length_take min_absorb2[OF less_imp_le[OF j]])
 qed
 
+lemma increment_variance_scale:
+  "increment_variance (map (\<lambda>t. c * t) ts) i =
+    c * increment_variance ts i"
+  by (auto simp: increment_variance_def nth_map algebra_simps)
+
+lemma increment_law_scale:
+  assumes c: "0 < c" and sorted: "sorted ts"
+    and nonnegative: "\<forall>t\<in>set ts. 0 \<le> t"
+  shows "distr (increment_law (map (\<lambda>t. c * t) ts)) (increment_law ts)
+    (compose {..<length ts} (\<lambda>x. x / sqrt c)) = increment_law ts"
+proof -
+  let ?I = "{..<length ts}"
+  let ?us = "map (\<lambda>t. c * t) ts"
+  have src: "product_prob_space (\<lambda>i. centered_normal (increment_variance ?us i))"
+    by (rule product_prob_spaceI) (rule prob_space_centered_normal)
+  have tgt: "product_prob_space (\<lambda>i. centered_normal (increment_variance ts i))"
+    by (rule product_prob_spaceI) (rule prob_space_centered_normal)
+  have base: "(\<lambda>x::real. x / sqrt c) \<in> borel_measurable borel"
+    by measurable
+  have meas: "(\<lambda>x. x / sqrt c) \<in> measurable
+    (centered_normal (increment_variance ?us i))
+    (centered_normal (increment_variance ts i))" for i
+    using base
+    by (simp only: measurable_cong_sets[OF sets_centered_normal sets_centered_normal])
+  have "distr (increment_law ?us) (increment_law ts)
+      (compose ?I (\<lambda>x. x / sqrt c)) =
+    PiM ?I (\<lambda>i. distr (centered_normal (increment_variance ?us i))
+      (centered_normal (increment_variance ts i)) (\<lambda>x. x / sqrt c))"
+    unfolding increment_law_def
+    by (simp only: length_map; rule distr_PiM_finite_prob_space[OF _ src tgt meas]; simp)
+  also have "... = increment_law ts"
+  proof -
+    have component: "distr (centered_normal (increment_variance ?us i))
+      (centered_normal (increment_variance ts i)) (\<lambda>x. x / sqrt c) =
+      centered_normal (increment_variance ts i)" if "i \<in> ?I" for i
+    proof -
+      have v: "0 \<le> increment_variance ts i"
+        by (rule increment_variance_nonnegative[OF sorted nonnegative]) (use that in auto)
+      have "distr (centered_normal (increment_variance ?us i))
+        (centered_normal (increment_variance ts i)) (\<lambda>x. x / sqrt c) =
+        distr (centered_normal (increment_variance ?us i)) borel
+          (\<lambda>x. x / sqrt c)"
+        by (rule distr_cong) simp_all
+      also have "... = centered_normal (increment_variance ts i)"
+        by (simp only: increment_variance_scale centered_normal_scale[OF c v])
+      finally show ?thesis .
+    qed
+    show ?thesis unfolding increment_law_def
+      by (rule PiM_cong) (use component in auto)
+  qed
+  finally show ?thesis .
+qed
+
+lemma gaussian_finite_law_scale:
+  assumes c: "0 < c" and sorted: "sorted ts"
+    and nonnegative: "\<forall>t\<in>set ts. 0 \<le> t"
+  shows "distr (gaussian_finite_law (map (\<lambda>t. c * t) ts))
+    (PiM {..<length ts} (\<lambda>_. borel))
+    (compose {..<length ts} (\<lambda>x. x / sqrt c)) =
+    gaussian_finite_law ts"
+proof -
+  let ?I = "{..<length ts}"
+  let ?F = "compose ?I (\<lambda>x. x / sqrt c)"
+  let ?us = "map (\<lambda>t. c * t) ts"
+  have map_meas: "?F \<in> measurable (PiM ?I (\<lambda>_. borel))
+    (PiM ?I (\<lambda>_. borel))"
+  proof (rule measurable_PiM_single')
+    fix i assume i: "i \<in> ?I"
+    have coord: "(\<lambda>w::nat \<Rightarrow> real. w i) \<in>
+      borel_measurable (PiM ?I (\<lambda>_. borel))"
+      by (rule measurable_component_singleton) (use i in auto)
+    show "(\<lambda>w. ?F w i) \<in> borel_measurable (PiM ?I (\<lambda>_. borel))"
+      using coord i by (simp add: compose_def)
+  next
+    show "?F \<in> space (PiM ?I (\<lambda>_. borel)) \<rightarrow>
+      (\<Pi>\<^sub>E i\<in>?I. space borel)"
+      by (auto simp: compose_def PiE_iff split: if_splits)
+  qed
+  have map_finite: "?F \<in> measurable (gaussian_finite_law ?us)
+    (PiM ?I (\<lambda>_. borel))"
+    using map_meas by (simp only: length_map
+      measurable_cong_sets[OF sets_gaussian_finite_law refl])
+  have sums_meas: "partial_sums (length ts) \<in>
+    measurable (increment_law ?us) (PiM ?I (\<lambda>_. borel))"
+    using measurable_partial_sums[of ?us] by (simp only: length_map)
+  have inc_meas: "?F \<in> measurable (increment_law ?us) (increment_law ts)"
+    using map_meas by (simp only: length_map
+      measurable_cong_sets[OF sets_increment_law sets_increment_law])
+  have comm: "partial_sums (length ts) (?F w) =
+    ?F (partial_sums (length ts) w)" for w
+    by (auto simp: fun_eq_iff partial_sums_def compose_def sum_divide_distrib)
+  have "distr (gaussian_finite_law ?us) (PiM ?I (\<lambda>_. borel)) ?F =
+    distr (increment_law ?us) (PiM ?I (\<lambda>_. borel))
+      (?F \<circ> partial_sums (length ts))"
+    unfolding gaussian_finite_law_def
+    by (simp only: length_map; rule distr_distr[OF map_meas sums_meas])
+  also have "... = distr (increment_law ?us) (PiM ?I (\<lambda>_. borel))
+    (partial_sums (length ts) \<circ> ?F)"
+    by (intro distr_cong) (auto simp: comp_def comm)
+  also have "... = distr (distr (increment_law ?us) (increment_law ts) ?F)
+    (PiM ?I (\<lambda>_. borel)) (partial_sums (length ts))"
+    by (rule distr_distr[OF measurable_partial_sums inc_meas, symmetric])
+  also have "... = gaussian_finite_law ts"
+    using increment_law_scale[OF c sorted nonnegative]
+    by (simp only: gaussian_finite_law_def)
+  finally show ?thesis .
+qed
+
 text \<open>Single-time deletion consistency for the actual joint laws.
   AFP stochastic-process distributions form a product of marginals, not the
   joint law.\<close>

@@ -35,6 +35,46 @@ qed
 lemma sets_centered_normal [simp]: "sets (centered_normal v) = sets borel"
   by (simp add: centered_normal_def)
 
+lemma centered_normal_scale:
+  assumes c: "0 < c" and v: "0 \<le> v"
+  shows "distr (centered_normal (c * v)) borel (\<lambda>x. x / sqrt c) =
+    centered_normal v"
+proof (cases "v = 0")
+  case True
+  show ?thesis using c True by (simp add: distr_return)
+next
+  case False
+  with v have pos: "0 < v" by simp
+  have cv: "0 < c * v" using c pos by simp
+  have prob: "prob_space (centered_normal (c * v))"
+    by (rule prob_space_centered_normal)
+  have sigma: "0 < sqrt (c * v)" using cv by simp
+  have alpha: "1 / sqrt c \<noteq> 0" using c by simp
+  have identity: "distr (centered_normal (c * v)) lborel id =
+    centered_normal (c * v)"
+    unfolding id_def by (rule distr_id2) (simp add: centered_normal_def cv)
+  have initial: "distributed (centered_normal (c * v)) lborel id
+    (normal_density 0 (sqrt (c * v)))"
+    using identity cv by (simp add: distributed_def centered_normal_def
+      normal_density_nonneg)
+  have scaled: "distributed (centered_normal (c * v)) lborel
+    (\<lambda>x. 0 + (1 / sqrt c) * id x)
+    (normal_density (0 + (1 / sqrt c) * 0)
+      (\<bar>1 / sqrt c\<bar> * sqrt (c * v)))"
+    by (rule prob_space.normal_density_affine[OF prob initial sigma alpha])
+  have simplified: "distributed (centered_normal (c * v)) lborel
+    (\<lambda>x. x / sqrt c) (normal_density 0 (sqrt v))"
+    using scaled c v by (simp add: real_sqrt_mult)
+  have eq_borel: "distr (centered_normal (c * v)) borel (\<lambda>x. x / sqrt c) =
+    distr (centered_normal (c * v)) lborel (\<lambda>x. x / sqrt c)"
+    by (rule distr_cong) simp_all
+  have density_eq: "distr (centered_normal (c * v)) lborel
+    (\<lambda>x. x / sqrt c) = centered_normal v"
+    using distributed_distr_eq_density[OF simplified] pos
+    by (simp add: centered_normal_def)
+  show ?thesis using eq_borel density_eq by simp
+qed
+
 lemma integrable_centered_normal_moment:
   assumes "0 \<le> v"
   shows "integrable (centered_normal v) (\<lambda>x. x^k)"

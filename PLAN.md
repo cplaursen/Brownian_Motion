@@ -50,23 +50,28 @@
    modification with AFP independent increments, almost-sure initial value
    zero, and `centered_normal (t-s)` laws for every `0 ≤ s ≤ t`.
 
+7. **Named process and scale invariance** (`Brownian_Motion.thy`):
+   `brownian_process` chooses a modification with Holder exponent `1/8`.
+   It has the Gaussian finite-set **joint** laws, independent normal
+   increments, and almost-sure initial value zero. For every `c > 0`,
+   the rescaled process `B(c*t)/sqrt c` has the same finite-dimensional
+   laws. The stronger `brownian_process_full_scale_invariance` proves
+   equality of the entire path-space pushforward measures, not just the
+   finite marginals. The normal-scaling lemma handles zero variance
+   separately from the positive-variance density argument.
+
 ## Left to prove
 
-- If a named Brownian process is needed rather than the current existential
-  theorem, choose and package the modification; optionally transfer its
-  finite-dimensional **joint** laws explicitly. The present modification
-  already agrees with the Gaussian process at each fixed time almost surely.
-- Run a fresh full session build after the proofs have stabilized.
+- No outstanding mathematical proof obligations for the construction or
+  scaling theorem. Keep the session build and no-`sorry` checks current.
 
 ## Verification and cautions
 
 - AutoCorrode IC2 (server `brownian`, parent session `Kolmogorov_Chentsov`)
-  has successfully checked `Brownian_Motion.thy` and all its imports after
-  the continuous-modification and independence proofs. This is a source check,
-  **not** a fresh full session build; the last reported full build predates
-  these recent results.
-  Do not mark the overall construction complete before the `Brownian_Motion`
-  session builds without `sorry` or new axioms. Use IC2 for proof iteration.
+  checked `Brownian_Motion.thy` and its imports after the named process and
+  path-space scaling proofs. A fresh full `Brownian_Motion` session build
+  also succeeded after those proofs. IC2 is a source check, not a session
+  build; use it for proof iteration.
 - Keep zero-variance intervals separate from positive-variance density
   arguments. `normal_density` takes standard deviation (`sqrt v`), not
   variance. AFP `distributions X T` is a product of marginal laws: it is

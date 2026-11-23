@@ -5,8 +5,10 @@ laws and the AFP Kolmogorov-Chentsov theorem. There are **no new axioms or
 `sorry` proofs**. The projective-limit Gaussian process has the prescribed
 joint laws, starts at zero almost surely, and has independent normal
 increments. `brownian_continuous_modification` proves existence of a locally
-Hölder-continuous modification preserving those Brownian properties.
-See `PLAN.md` for proved results and remaining packaging work.
+Hölder-continuous modification preserving those Brownian properties. The
+named `brownian_process` has those properties and the same Gaussian joint
+laws; its Brownian scale invariance holds as an equality of path-space laws.
+See `PLAN.md` for the proof inventory.
 
 ## Toolchain
 
@@ -61,4 +63,5 @@ This is stock I/R: **do not use concurrent sledgehammer calls**. Raw
 
 The AFP `indep_increments` predicate is proved even for sorted time lists
 with repetitions. The fourth-moment bound and Kolmogorov–Chentsov yield a
-continuous Brownian modification; a fresh full session build is still pending.
+continuous Brownian modification. The named process satisfies full
+path-space scale invariance `B(c*t)/sqrt c ≡d B(t)` for all `c > 0`.
