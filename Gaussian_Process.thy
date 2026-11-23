@@ -117,6 +117,56 @@ proof (rule ext)
   qed
 qed
 
+lemma ordered_times_set:
+  assumes sorted: "sorted ts" and distinct: "distinct ts"
+  shows "ordered_times (set ts) = ts"
+  using assms by (simp add: ordered_times_def sorted_list_of_set_sort_remdups sorted_sort_id)
+
+lemma time_index_nth:
+  assumes sorted: "sorted ts" and distinct: "distinct ts" and i: "i < length ts"
+  shows "time_index (set ts) (ts ! i) = i"
+proof -
+  have finite: "finite (set ts)" by simp
+  have member: "ts ! i \<in> set ts" using i by simp
+  have nth: "ordered_times (set ts) ! time_index (set ts) (ts ! i) = ts ! i"
+    using time_index_unique(2)[OF finite member] .
+  have bound: "time_index (set ts) (ts ! i) < length ts"
+    using time_index_unique(1)[OF finite member]
+      ordered_times_set[OF sorted distinct] by simp
+  show ?thesis using distinct nth bound i ordered_times_set[OF sorted distinct]
+    by (metis distinct_conv_nth)
+qed
+
+definition list_coordinates :: "real list \<Rightarrow> (real \<Rightarrow> real) \<Rightarrow> nat \<Rightarrow> real" where
+  "list_coordinates ts w = (\<lambda>i\<in>{..<length ts}. w (ts ! i))"
+
+lemma measurable_list_coordinates:
+  "list_coordinates ts \<in>
+    measurable (PiM (set ts) (\<lambda>_. borel))
+      (PiM {..<length ts} (\<lambda>_. borel))"
+proof (rule measurable_PiM_single')
+  fix i assume i: "i \<in> {..<length ts}"
+  have coord: "(\<lambda>w :: real \<Rightarrow> real. w (ts ! i)) \<in>
+    borel_measurable (PiM (set ts) (\<lambda>_. borel))"
+    by (rule measurable_component_singleton) (use i in auto)
+  show "(\<lambda>w. list_coordinates ts w i) \<in>
+    borel_measurable (PiM (set ts) (\<lambda>_. borel))"
+    using i coord by (simp add: list_coordinates_def)
+next
+  show "list_coordinates ts \<in>
+    space (PiM (set ts) (\<lambda>_. borel)) \<rightarrow>
+      (\<Pi>\<^sub>E i\<in>{..<length ts}. space borel)"
+    by (auto simp: list_coordinates_def space_PiM PiE_iff split: if_splits)
+qed
+
+lemma list_coordinates_set_coordinates:
+  assumes sorted: "sorted ts" and distinct: "distinct ts"
+  shows "list_coordinates ts (set_coordinates (set ts) w) =
+    restrict w {..<length ts}"
+  using assms
+  by (auto simp: list_coordinates_def set_coordinates_def restrict_def
+    fun_eq_iff time_index_nth)
+
 definition gaussian_set_law :: "real set \<Rightarrow> (real \<Rightarrow> real) measure" where
   "gaussian_set_law T =
     distr (gaussian_finite_law (ordered_times T)) (PiM T (\<lambda>_. borel))
@@ -155,6 +205,47 @@ qed
 lemma sets_gaussian_set_law:
   "sets (gaussian_set_law T) = sets (PiM T (\<lambda>_. borel))"
   by (simp add: gaussian_set_law_def)
+
+lemma gaussian_set_law_ordered_list:
+  assumes sorted: "sorted ts" and distinct: "distinct ts"
+  shows "distr (gaussian_set_law (set ts))
+    (PiM {..<length ts} (\<lambda>_. borel)) (list_coordinates ts) =
+    gaussian_finite_law ts"
+proof -
+  let ?I = "{..<length ts}"
+  let ?B = "\<lambda>_. borel"
+  let ?T = "set ts"
+  have ordered: "ordered_times ?T = ts"
+    by (rule ordered_times_set[OF sorted distinct])
+  have set_meas: "set_coordinates ?T \<in>
+    measurable (gaussian_finite_law ts) (PiM ?T ?B)"
+    using measurable_set_coordinates[of ?T]
+    by (simp add: ordered measurable_cong_sets[OF sets_gaussian_finite_law refl])
+  have list_meas: "list_coordinates ts \<in>
+    measurable (PiM ?T ?B) (PiM ?I ?B)"
+    by (rule measurable_list_coordinates)
+  have identity: "restrict w ?I = w" if "w \<in> space (gaussian_finite_law ts)" for w
+  proof -
+    have space: "space (gaussian_finite_law ts) = space (PiM ?I ?B)"
+      by (rule sets_eq_imp_space_eq) (rule sets_gaussian_finite_law)
+    show ?thesis using that by (auto simp: space space_PiM PiE_iff
+      extensional_def restrict_def fun_eq_iff)
+  qed
+  have "distr (gaussian_set_law ?T) (PiM ?I ?B) (list_coordinates ts) =
+    distr (gaussian_finite_law ts) (PiM ?I ?B)
+      (list_coordinates ts \<circ> set_coordinates ?T)"
+    unfolding gaussian_set_law_def
+    using distr_distr[OF list_meas set_meas] by (simp only: ordered)
+  also have "... = distr (gaussian_finite_law ts) (PiM ?I ?B)
+    (\<lambda>w. restrict w ?I)"
+    using list_coordinates_set_coordinates[OF sorted distinct]
+    by (intro distr_cong) (auto simp: comp_def)
+  also have "... = distr (gaussian_finite_law ts) (PiM ?I ?B) id"
+    by (rule distr_cong) (use identity in auto)
+  also have "... = gaussian_finite_law ts"
+    by (simp add: id_def distr_id2 sets_gaussian_finite_law)
+  finally show ?thesis .
+qed
 
 lemma gaussian_set_law_delete:
   assumes finite: "finite T" and nonnegative: "T \<subseteq> {0..}"
@@ -388,6 +479,267 @@ proof -
     using subset by (auto simp: fun_eq_iff restrict_def gaussian_process_coordinate)
   show ?thesis using gaussian_limit_marginal[OF finite subset]
     by (simp only: gaussian_process_source gaussian_process_target equal)
+qed
+
+lemma measurable_gaussian_process_ordered_coordinates:
+  "(\<lambda>w. \<lambda>i\<in>{..<length ts}. process gaussian_process (ts ! i) w) \<in>
+    measurable (proc_source gaussian_process)
+      (PiM {..<length ts} (\<lambda>_. borel))"
+proof (rule measurable_PiM_single')
+  fix i assume "i \<in> {..<length ts}"
+  show "(\<lambda>w. (\<lambda>i\<in>{..<length ts}. process gaussian_process (ts ! i) w) i) \<in>
+    borel_measurable (proc_source gaussian_process)"
+    using stochastic_process_measurable[of gaussian_process "ts ! i"]
+    by (simp add: gaussian_process_target \<open>i \<in> {..<length ts}\<close>)
+next
+  show "(\<lambda>w. \<lambda>i\<in>{..<length ts}. process gaussian_process (ts ! i) w) \<in>
+    space (proc_source gaussian_process) \<rightarrow>
+      (\<Pi>\<^sub>E i\<in>{..<length ts}. space borel)"
+    by (auto simp: PiE_iff split: if_splits)
+qed
+
+lemma gaussian_process_ordered_list_joint:
+  assumes sorted: "sorted ts" and distinct: "distinct ts"
+    and nonnegative: "\<forall>t\<in>set ts. 0 \<le> t"
+  shows "distr (proc_source gaussian_process)
+    (PiM {..<length ts} (\<lambda>_. borel))
+    (\<lambda>w. \<lambda>i\<in>{..<length ts}. process gaussian_process (ts ! i) w) =
+    gaussian_finite_law ts"
+proof -
+  let ?I = "{..<length ts}"
+  let ?T = "set ts"
+  let ?B = "\<lambda>_. borel"
+  have subset: "?T \<subseteq> {0..}" using nonnegative by auto
+  have fin: "finite ?T" by simp
+  have restrict_base: "(\<lambda>w. restrict w ?T) \<in>
+    measurable (PiM ({0..} :: real set) ?B) (PiM ?T ?B)"
+    by (rule measurable_restrict_subset[OF subset])
+  have restrict_meas: "(\<lambda>w. restrict w ?T) \<in>
+    measurable gaussian_path_law (PiM ?T ?B)"
+    using restrict_base
+    by (simp only: measurable_cong_sets[OF sets_gaussian_path_law refl])
+  have list_meas: "list_coordinates ts \<in>
+    measurable (PiM ?T ?B) (PiM ?I ?B)"
+    by (rule measurable_list_coordinates)
+  have proc: "process gaussian_process (ts ! i) = (\<lambda>w. w (ts ! i))"
+    if "i < length ts" for i
+    by (rule gaussian_process_coordinate) (use nonnegative that in auto)
+  have mapping: "(\<lambda>w. \<lambda>i\<in>?I. process gaussian_process (ts ! i) w) =
+    list_coordinates ts \<circ> (\<lambda>w. restrict w ?T)"
+    using proc by (auto simp: fun_eq_iff list_coordinates_def restrict_def)
+  have "distr (proc_source gaussian_process) (PiM ?I ?B)
+      (\<lambda>w. \<lambda>i\<in>?I. process gaussian_process (ts ! i) w) =
+    distr gaussian_path_law (PiM ?I ?B)
+      (list_coordinates ts \<circ> (\<lambda>w. restrict w ?T))"
+    by (simp only: gaussian_process_source mapping)
+  also have "... = distr (distr gaussian_path_law (PiM ?T ?B)
+    (\<lambda>w. restrict w ?T)) (PiM ?I ?B) (list_coordinates ts)"
+    by (rule distr_distr[OF list_meas restrict_meas, symmetric])
+  also have "... = gaussian_finite_law ts"
+    using gaussian_limit_marginal[OF fin subset]
+      gaussian_set_law_ordered_list[OF sorted distinct] by simp
+  finally show ?thesis .
+qed
+
+lemma gaussian_process_ordered_increment_law:
+  assumes sorted: "sorted ts" and distinct: "distinct ts"
+    and nonnegative: "\<forall>t\<in>set ts. 0 \<le> t"
+  shows "distr (proc_source gaussian_process) (increment_law ts)
+    (\<lambda>w. coordinate_increments (length ts)
+      (\<lambda>i\<in>{..<length ts}. process gaussian_process (ts ! i) w)) =
+    increment_law ts"
+proof -
+  let ?F = "\<lambda>w. \<lambda>i\<in>{..<length ts}. process gaussian_process (ts ! i) w"
+  have meas_F: "?F \<in> measurable (proc_source gaussian_process)
+    (PiM {..<length ts} (\<lambda>_. borel))"
+    by (rule measurable_gaussian_process_ordered_coordinates)
+  have "distr (proc_source gaussian_process) (increment_law ts)
+      (coordinate_increments (length ts) \<circ> ?F) =
+    distr (distr (proc_source gaussian_process)
+      (PiM {..<length ts} (\<lambda>_. borel)) ?F)
+      (increment_law ts) (coordinate_increments (length ts))"
+    by (rule distr_distr[OF measurable_coordinate_increments[of ts] meas_F, symmetric])
+  also have "... = increment_law ts"
+    by (simp only: gaussian_process_ordered_list_joint[OF sorted distinct nonnegative]
+      gaussian_finite_law_coordinate_increments)
+  finally show ?thesis by (simp only: comp_def)
+qed
+
+lemma gaussian_process_ordered_independent_increments:
+  assumes sorted: "sorted ts" and distinct: "distinct ts"
+    and nonnegative: "\<forall>t\<in>set ts. 0 \<le> t" and nonempty: "ts \<noteq> []"
+  shows "prob_space.indep_vars (proc_source gaussian_process) (\<lambda>_. borel)
+    (\<lambda>i w. coordinate_increments (length ts)
+      (\<lambda>k\<in>{..<length ts}. process gaussian_process (ts ! k) w) i)
+    {..<length ts}"
+proof -
+  have prob: "prob_space (proc_source gaussian_process)"
+    by (simp add: gaussian_process_source prob_space_gaussian_path_law)
+  let ?I = "{..<length ts}"
+  let ?F = "\<lambda>w. \<lambda>i\<in>?I. process gaussian_process (ts ! i) w"
+  let ?D = "\<lambda>w. coordinate_increments (length ts) (?F w)"
+  have meas_F: "?F \<in> measurable (proc_source gaussian_process)
+    (PiM ?I (\<lambda>_. borel))"
+    by (rule measurable_gaussian_process_ordered_coordinates)
+  have meas_D: "?D \<in> measurable (proc_source gaussian_process) (increment_law ts)"
+    using measurable_compose[OF meas_F measurable_coordinate_increments[of ts]]
+    by (simp add: comp_def)
+  have component: "(\<lambda>w :: nat \<Rightarrow> real. w i) \<in> borel_measurable (increment_law ts)"
+    if i: "i \<in> ?I" for i
+    using measurable_component_singleton[of i ?I "\<lambda>_. borel :: real measure"] i
+    by (simp only: measurable_cong_sets[OF sets_increment_law refl])
+  have rv: "(\<lambda>w. ?D w i) \<in> borel_measurable (proc_source gaussian_process)"
+    if i: "i \<in> ?I" for i
+    using measurable_compose[OF meas_D component[OF i]]
+    by (simp add: comp_def)
+  have law: "distr (proc_source gaussian_process) (increment_law ts) ?D = increment_law ts"
+    by (rule gaussian_process_ordered_increment_law[OF sorted distinct nonnegative])
+  have joint: "distr (proc_source gaussian_process) (PiM ?I (\<lambda>_. borel)) ?D =
+    increment_law ts"
+  proof -
+    have "distr (proc_source gaussian_process) (PiM ?I (\<lambda>_. borel)) ?D =
+      distr (proc_source gaussian_process) (increment_law ts) ?D"
+      by (rule distr_cong) (auto simp: sets_increment_law)
+    then show ?thesis using law by simp
+  qed
+  have marg: "distr (proc_source gaussian_process) borel (\<lambda>w. ?D w i) =
+    centered_normal (increment_variance ts i)" if i: "i \<in> ?I" for i
+  proof -
+    have "distr (proc_source gaussian_process) borel (\<lambda>w. ?D w i) =
+      distr (distr (proc_source gaussian_process) (increment_law ts) ?D)
+        borel (\<lambda>w. w i)"
+      using distr_distr[OF component[OF i] meas_D] by (simp add: comp_def)
+    also have "... = centered_normal (increment_variance ts i)"
+    proof -
+      have target: "distr (increment_law ts) borel (\<lambda>w. w i) =
+        distr (increment_law ts) (centered_normal (increment_variance ts i))
+          (\<lambda>w. w i)"
+        by (rule distr_cong) simp_all
+      show ?thesis using target increment_law_component[of i ts] i
+        by (simp only: law) simp
+    qed
+    finally show ?thesis .
+  qed
+  have identity: "(\<lambda>w. \<lambda>i\<in>?I. ?D w i) = ?D"
+    by (auto simp: fun_eq_iff coordinate_increments_def)
+  have iff: "prob_space.indep_vars (proc_source gaussian_process)
+      (\<lambda>_. borel) (\<lambda>i w. ?D w i) ?I \<longleftrightarrow>
+    distr (proc_source gaussian_process) (PiM ?I (\<lambda>_. borel))
+      (\<lambda>w. \<lambda>i\<in>?I. ?D w i) =
+    PiM ?I (\<lambda>i. distr (proc_source gaussian_process) borel (\<lambda>w. ?D w i))"
+    by (rule prob_space.indep_vars_iff_distr_eq_PiM'[OF prob])
+       (use nonempty rv in auto)
+  have product: "PiM ?I (\<lambda>i. distr (proc_source gaussian_process) borel (\<lambda>w. ?D w i)) =
+    increment_law ts"
+    unfolding increment_law_def by (rule PiM_cong) (use marg in auto)
+  show ?thesis using iff joint product by (simp only: identity)
+qed
+
+corollary gaussian_process_independent_successive_increments:
+  assumes sorted: "sorted ts" and distinct: "distinct ts"
+    and nonnegative: "\<forall>t\<in>set ts. 0 \<le> t" and nonempty: "ts \<noteq> []"
+  shows "prob_space.indep_vars (proc_source gaussian_process) (\<lambda>_. borel)
+    (\<lambda>i w. if i = 0 then process gaussian_process (ts ! 0) w
+      else process gaussian_process (ts ! i) w -
+        process gaussian_process (ts ! (i - 1)) w) {..<length ts}"
+proof -
+  let ?I = "{..<length ts}"
+  let ?F = "\<lambda>w. \<lambda>i\<in>?I. process gaussian_process (ts ! i) w"
+  have prob: "prob_space (proc_source gaussian_process)"
+    by (simp add: gaussian_process_source prob_space_gaussian_path_law)
+  have indep: "prob_space.indep_vars (proc_source gaussian_process)
+    (\<lambda>_. borel)
+    (\<lambda>i w. coordinate_increments (length ts) (?F w) i) ?I"
+    by (rule gaussian_process_ordered_independent_increments
+      [OF sorted distinct nonnegative nonempty])
+  have agree: "(\<lambda>w. coordinate_increments (length ts) (?F w) i) =
+    (\<lambda>w. if i = 0 then process gaussian_process (ts ! 0) w
+      else process gaussian_process (ts ! i) w -
+        process gaussian_process (ts ! (i - 1)) w)"
+    if "i \<in> ?I" for i
+    using that by (auto simp: fun_eq_iff coordinate_increments_def)
+  have same: "prob_space.indep_vars (proc_source gaussian_process) (\<lambda>_. borel)
+      (\<lambda>i w. coordinate_increments (length ts) (?F w) i) ?I =
+    prob_space.indep_vars (proc_source gaussian_process) (\<lambda>_. borel)
+      (\<lambda>i w. if i = 0 then process gaussian_process (ts ! 0) w
+        else process gaussian_process (ts ! i) w -
+          process gaussian_process (ts ! (i - 1)) w) ?I"
+    by (rule prob_space.indep_vars_cong[OF prob]) (use agree in auto)
+  show ?thesis using indep same by simp
+qed
+
+corollary gaussian_process_jointly_independent_increments:
+  assumes sorted: "sorted ts" and distinct: "distinct ts"
+    and nonnegative: "\<forall>t\<in>set ts. 0 \<le> t"
+    and nonempty: "ts \<noteq> []"
+  shows "prob_space.indep_vars (proc_source gaussian_process) (\<lambda>_. borel)
+    (\<lambda>i w. process gaussian_process (ts ! i) w -
+      process gaussian_process (ts ! (i - 1)) w) {1..<length ts}"
+proof -
+  have prob: "prob_space (proc_source gaussian_process)"
+    by (simp add: gaussian_process_source prob_space_gaussian_path_law)
+  have indep: "prob_space.indep_vars (proc_source gaussian_process) (\<lambda>_. borel)
+    (\<lambda>i w. if i = 0 then process gaussian_process (ts ! 0) w
+      else process gaussian_process (ts ! i) w -
+        process gaussian_process (ts ! (i - 1)) w) {..<length ts}"
+    by (rule gaussian_process_independent_successive_increments
+      [OF sorted distinct nonnegative nonempty])
+  have restricted: "prob_space.indep_vars (proc_source gaussian_process) (\<lambda>_. borel)
+    (\<lambda>i w. if i = 0 then process gaussian_process (ts ! 0) w
+      else process gaussian_process (ts ! i) w -
+        process gaussian_process (ts ! (i - 1)) w) {1..<length ts}"
+    by (rule prob_space.indep_vars_subset[OF prob indep]) auto
+  have same: "prob_space.indep_vars (proc_source gaussian_process) (\<lambda>_. borel)
+    (\<lambda>i w. if i = 0 then process gaussian_process (ts ! 0) w
+      else process gaussian_process (ts ! i) w -
+        process gaussian_process (ts ! (i - 1)) w) {1..<length ts} =
+    prob_space.indep_vars (proc_source gaussian_process) (\<lambda>_. borel)
+      (\<lambda>i w. process gaussian_process (ts ! i) w -
+        process gaussian_process (ts ! (i - 1)) w) {1..<length ts}"
+    by (rule prob_space.indep_vars_cong[OF prob]) auto
+  show ?thesis using restricted same by simp
+qed
+
+lemma gaussian_process_increment_law:
+  assumes s: "0 \<le> s" and st: "s \<le> t"
+  shows "distr (proc_source gaussian_process) borel
+    (\<lambda>w. process gaussian_process t w - process gaussian_process s w) =
+    centered_normal (t - s)"
+proof (cases "s = t")
+  case True
+  have prob: "prob_space (proc_source gaussian_process)"
+    by (simp add: gaussian_process_source prob_space_gaussian_path_law)
+  have "distr (proc_source gaussian_process) borel
+    (\<lambda>w. process gaussian_process t w - process gaussian_process s w) =
+    distr (proc_source gaussian_process) borel (\<lambda>_. 0)"
+    using True by (intro distr_cong) auto
+  also have "... = centered_normal (t - s)"
+    using True prob by (simp add: prob_space.distr_const)
+  finally show ?thesis .
+next
+  case False
+  with st have strict: "s < t" by simp
+  let ?ts = "[s,t]"
+  let ?I = "{..<length ?ts}"
+  let ?F = "\<lambda>w. \<lambda>i\<in>?I. process gaussian_process (?ts ! i) w"
+  let ?g = "\<lambda>w :: nat \<Rightarrow> real. w 1 - w 0"
+  have sorted: "sorted ?ts" using strict by simp
+  have distinct: "distinct ?ts" using strict by simp
+  have nonnegative: "\<forall>u\<in>set ?ts. 0 \<le> u" using s strict by auto
+  have F_meas: "?F \<in> measurable (proc_source gaussian_process)
+    (PiM ?I (\<lambda>_. borel))"
+    by (rule measurable_gaussian_process_ordered_coordinates)
+  have g_meas: "?g \<in> borel_measurable (PiM ?I (\<lambda>_. borel))"
+    by (intro borel_measurable_diff measurable_component_singleton) auto
+  have "distr (proc_source gaussian_process) borel (?g \<circ> ?F) =
+    distr (distr (proc_source gaussian_process) (PiM ?I (\<lambda>_. borel)) ?F)
+      borel ?g"
+    by (rule distr_distr[OF g_meas F_meas, symmetric])
+  also have "... = centered_normal (t - s)"
+    using gaussian_process_ordered_list_joint[OF sorted distinct nonnegative]
+      gaussian_finite_law_increment[of 1 ?ts]
+    by (simp add: increment_variance_def)
+  finally show ?thesis by (simp add: comp_def)
 qed
 
 lemma gaussian_set_law_zero_component:

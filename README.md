@@ -60,5 +60,7 @@ This is stock I/R: **do not use concurrent sledgehammer calls**. Raw
 4. `Brownian_Motion.thy`: fourth-moment estimate, KC, and preservation of
    finite-dimensional properties under modification.
 
-The next mathematical tasks are proving independent normal increments at
-the process level, then constructing its continuous modification. See `PLAN.md` for exact proof obligations.
+Normal increment laws (including zero-length intervals) and joint
+independence for strictly increasing time lists are proved for the process.
+Next: handle repeated times in the AFP `indep_increments` predicate, then
+construct the continuous modification. See `PLAN.md` for exact proof obligations.

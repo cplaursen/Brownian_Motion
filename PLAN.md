@@ -30,18 +30,24 @@
    set inclusions are proved. `projective_family` and `polish_projective`
    are interpreted. The Polish projective limit `gaussian_path_law` is a
    probability measure with the prescribed finite-dimensional **joint** laws.
-5. **Process packaging, partially done** (`Gaussian_Process.thy`):
+5. **Process and increment laws** (`Gaussian_Process.thy`):
    `gaussian_process` is an AFP `stochastic_process` with source
    `gaussian_path_law`, index `{0..}`, target `borel` and coordinate maps
-   `w ↦ w t` on the index set. Its finite-dimensional joint law is proved
-   to be `gaussian_set_law`, and `B 0 = 0` holds almost surely.
+   `w ↦ w t` on the index set. Its finite-dimensional joint laws are
+   `gaussian_set_law`, including the ordered-list `gaussian_finite_law` for
+   strictly increasing times. It starts at zero almost surely. For
+   `0 ≤ s ≤ t`, `B t - B s` has `centered_normal (t - s)` law, including
+   the degenerate case. Successive increments on any strictly increasing
+   nonnegative list are **jointly independent** (not just pairwise).
+   The named AFP `indep_increments` property has not yet been established:
+   its definition also quantifies over non-strict sorted lists with repeats.
 
 ## Left to prove (in dependency order)
 
-6. **Process-level increments** (`Gaussian_Process.thy`): transfer
-   ordered-time increment laws and joint independence
-   to arbitrary finite sequences of nonnegative times, including the normal
-   law for intervals of zero length.
+6. **AFP independence predicate** (`Gaussian_Process.thy`): extend joint
+   independence to non-strict sorted lists containing duplicate times; the
+   resulting zero increments are deterministic. Prove the AFP predicate
+   `indep_increments gaussian_process` using `indep_incrementsI`.
 7. **Continuous Brownian modification** (`Brownian_Motion.thy`): derive the
    process increment fourth moment `3 * |t-s|^2`. Apply
    `Kolmogorov_Chentsov` with `a = 4`, `b = 1`, `C = 3`, and
