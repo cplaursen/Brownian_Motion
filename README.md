@@ -12,8 +12,12 @@ See `PLAN.md` for the proof inventory.
 
 ## Toolchain
 
-- Isabelle2025-2: `~/fv/toolchains/isabelle/Isabelle2025-2`
-- AFP `mirror-afp-2025-1` checkout: `~/fv/toolchains/afp`, commit
+- Isabelle2026: `~/fv/toolchains/isabelle/Isabelle2026`
+- Isabelle2026 AFP `mirror-afp-2026` sparse checkout:
+  `~/fv/toolchains/afp-2026`, commit
+  `795031bada92b295d6127dc0fff7540b84f3a742`
+- Earlier Isabelle2025-2: `~/fv/toolchains/isabelle/Isabelle2025-2`
+- Earlier AFP `mirror-afp-2025-1` checkout: `~/fv/toolchains/afp`, commit
   `e7a42314394372a8b3ba724204eccfb4b7500f7f`
 - AutoCorrode IC2: `~/fv/src/autocorrode`, commit
   `200f1acf2d264f2dedee33792b986ebe73c224a3`
@@ -23,14 +27,23 @@ See `PLAN.md` for the proof inventory.
 
 ## Build
 
+For Isabelle2026, run from this directory:
+
 ```sh
-ISA="$HOME/fv/toolchains/isabelle/Isabelle2025-2/bin/isabelle"
-"$ISA" build -b -j 1 -o threads=4 -d "$PWD" Brownian_Motion
+ISA="$HOME/fv/toolchains/isabelle/Isabelle2026/bin/isabelle"
+"$ISA" build -b -j 2 -o threads=4 \
+  -d "$HOME/fv/toolchains/afp-2026/thys/Kolmogorov_Chentsov" \
+  -d "$PWD" Brownian_Motion
 ```
 
-Run that from this directory. The AFP `Kolmogorov_Chentsov` heap is a parent;
-its initial build is recorded in `~/fv/toolchains/kolmogorov-chentsov-build.log`.
+This full build succeeded, including the 2026 HOL-Analysis, HOL-Probability,
+AFP `Kolmogorov_Chentsov`, and `Brownian_Motion` sessions, without changing
+any theory files. Isabelle2026 and the matching AFP checkout were installed
+alongside the earlier versions. The 2025-2 AFP parent build is recorded in
+`~/fv/toolchains/kolmogorov-chentsov-build.log`.
 
+The following IC2 instructions are for the earlier **Isabelle2025-2**
+installation; the Isabelle2026 verification above used a full session build.
 Use the IC2 server named `brownian` with the **parent** session
 `Kolmogorov_Chentsov`, so it checks the project theories from source. Using a
 `Brownian_Motion` heap instead can silently leave those theories in the

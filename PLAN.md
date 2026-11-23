@@ -63,15 +63,17 @@
 ## Left to prove
 
 - No outstanding mathematical proof obligations for the construction or
-  scaling theorem. Keep the session build and no-`sorry` checks current.
+  scaling theorem. Builds with Isabelle2025-2 and Isabelle2026 both succeed;
+  keep the no-`sorry` checks current.
 
 ## Verification and cautions
 
 - AutoCorrode IC2 (server `brownian`, parent session `Kolmogorov_Chentsov`)
   checked `Brownian_Motion.thy` and its imports after the named process and
-  path-space scaling proofs. A fresh full `Brownian_Motion` session build
-  also succeeded after those proofs. IC2 is a source check, not a session
-  build; use it for proof iteration.
+  path-space scaling proofs. Full `Brownian_Motion` session builds succeeded
+  with Isabelle2025-2 and again with Isabelle2026 and the matching
+  `mirror-afp-2026` checkout (commit `795031b`), without source changes.
+  IC2 is a source check, not a session build; use it for proof iteration.
 - Keep zero-variance intervals separate from positive-variance density
   arguments. `normal_density` takes standard deviation (`sqrt v`), not
   variance. AFP `distributions X T` is a product of marginal laws: it is
