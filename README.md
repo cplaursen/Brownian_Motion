@@ -1,13 +1,12 @@
 # Brownian motion in Isabelle/HOL
 
-A solo-work scaffold for constructing Brownian motion from consistent Gaussian
-finite-dimensional laws, then applying the AFP Kolmogorov-Chentsov theorem.
-There are **no new axioms, `sorry` proofs, or claimed construction theorems** here.
-Established results so far include normal-law moments, independent finite-
-dimensional increments, joint-law consistency for all finite nonnegative time
-sets, and a projective-limit Gaussian process with those joint laws and
-almost-sure initial value zero.
-See `PLAN.md` for proved results and the next proof obligations.
+A construction of Brownian motion from consistent Gaussian finite-dimensional
+laws and the AFP Kolmogorov-Chentsov theorem. There are **no new axioms or
+`sorry` proofs**. The projective-limit Gaussian process has the prescribed
+joint laws, starts at zero almost surely, and has independent normal
+increments. `brownian_continuous_modification` proves existence of a locally
+Hölder-continuous modification preserving those Brownian properties.
+See `PLAN.md` for proved results and remaining packaging work.
 
 ## Toolchain
 
@@ -60,7 +59,6 @@ This is stock I/R: **do not use concurrent sledgehammer calls**. Raw
 4. `Brownian_Motion.thy`: fourth-moment estimate, KC, and preservation of
    finite-dimensional properties under modification.
 
-Normal increment laws (including zero-length intervals) and joint
-independence for strictly increasing time lists are proved for the process.
-Next: handle repeated times in the AFP `indep_increments` predicate, then
-construct the continuous modification. See `PLAN.md` for exact proof obligations.
+The AFP `indep_increments` predicate is proved even for sorted time lists
+with repetitions. The fourth-moment bound and Kolmogorov–Chentsov yield a
+continuous Brownian modification; a fresh full session build is still pending.

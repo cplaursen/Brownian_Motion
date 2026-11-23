@@ -541,6 +541,65 @@ proof -
   finally show ?thesis .
 qed
 
+lemma time_index_adjacent:
+  assumes sorted: "sorted ts" and j: "0 < j" "j < length ts"
+    and jump: "ts ! (j - 1) < ts ! j"
+  shows "time_index (set ts) (ts ! j) =
+    Suc (time_index (set ts) (ts ! (j - 1)))"
+proof -
+  let ?T = "set ts"
+  let ?u = "ordered_times ?T"
+  let ?a = "time_index ?T (ts ! (j - 1))"
+  let ?b = "time_index ?T (ts ! j)"
+  have prev: "ts ! (j - 1) \<in> ?T" using j by simp
+  have curr: "ts ! j \<in> ?T" using j by simp
+  have ab: "?a < length ?u" "?b < length ?u"
+    using time_index_unique(1)[of ?T "ts ! (j - 1)"]
+      time_index_unique(1)[of ?T "ts ! j"] prev curr by auto
+  have coords: "?u ! ?a = ts ! (j - 1)" "?u ! ?b = ts ! j"
+    using time_index_unique(2)[of ?T "ts ! (j - 1)"]
+      time_index_unique(2)[of ?T "ts ! j"] prev curr by auto
+  have strict: "sorted_wrt (<) ?u"
+    by (simp add: ordered_times_def strict_sorted_iff)
+  have less: "?a < ?b"
+  proof (rule ccontr)
+    assume "\<not> ?a < ?b"
+    then have "?b \<le> ?a" by simp
+    then have "?u ! ?b \<le> ?u ! ?a"
+      using sorted_nth_mono[of ?u ?b ?a] ab strict
+      by (simp add: strict_sorted_iff)
+    with jump coords show False by simp
+  qed
+  have no_middle: "\<not> Suc ?a < ?b"
+  proof
+    assume mid: "Suc ?a < ?b"
+    then have m: "Suc ?a < length ?u" using ab by linarith
+    have bounds: "ts ! (j - 1) < ?u ! Suc ?a"
+      "?u ! Suc ?a < ts ! j"
+      using sorted_wrt_nth_less[OF strict, of ?a "Suc ?a"]
+        sorted_wrt_nth_less[OF strict, of "Suc ?a" ?b]
+        m mid ab coords by auto
+    have member: "?u ! Suc ?a \<in> set ts"
+      using nth_mem[OF m] ordered_times_finite(1)[of ?T] by simp
+    then obtain k where k: "k < length ts" "ts ! k = ?u ! Suc ?a"
+      by (auto simp: in_set_conv_nth)
+    have "k \<le> j - 1 \<or> j \<le> k" by arith
+    then show False
+    proof
+      assume "k \<le> j - 1"
+      then have "ts ! k \<le> ts ! (j - 1)"
+        by (rule sorted_nth_mono[OF sorted]) (use j in auto)
+      with bounds k show False by simp
+    next
+      assume "j \<le> k"
+      then have "ts ! j \<le> ts ! k"
+        by (rule sorted_nth_mono[OF sorted]) (use k in auto)
+      with bounds k show False by simp
+    qed
+  qed
+  show ?thesis using less no_middle by arith
+qed
+
 lemma gaussian_process_ordered_increment_law:
   assumes sorted: "sorted ts" and distinct: "distinct ts"
     and nonnegative: "\<forall>t\<in>set ts. 0 \<le> t"
@@ -698,6 +757,124 @@ proof -
         process gaussian_process (ts ! (i - 1)) w) {1..<length ts}"
     by (rule prob_space.indep_vars_cong[OF prob]) auto
   show ?thesis using restricted same by simp
+qed
+
+theorem gaussian_process_indep_increments:
+  "indep_increments gaussian_process"
+proof (rule indep_incrementsI)
+  fix ts :: "real list"
+  assume times: "set ts \<subseteq> proc_index gaussian_process"
+    and sorted: "sorted ts" and length: "2 \<le> length ts"
+  let ?T = "set ts"
+  let ?u = "ordered_times ?T"
+  let ?I = "{1..<length ?u}"
+  let ?J = "{1..<length ts}"
+  let ?X = "\<lambda>i w. process gaussian_process (?u ! i) w -
+    process gaussian_process (?u ! (i - 1)) w"
+  let ?r = "\<lambda>j. time_index ?T (ts ! j)"
+  let ?K = "\<lambda>j. if ts ! (j - 1) = ts ! j then {} else {?r j}"
+  let ?Y = "\<lambda>j f :: nat \<Rightarrow> real. if ?K j = {} then 0 else f (?r j)"
+  have prob: "prob_space (proc_source gaussian_process)"
+    by (simp add: gaussian_process_source prob_space_gaussian_path_law)
+  have nonnegative: "\<forall>t\<in>?T. 0 \<le> t"
+    using times by (auto simp: gaussian_process_index)
+  have fin: "finite ?T" by simp
+  have u_sorted: "sorted ?u" and u_distinct: "distinct ?u"
+    and u_set: "set ?u = ?T"
+    using ordered_times_finite[OF fin] by auto
+  have u_nonempty: "?u \<noteq> []" using u_set length by auto
+  have indep: "prob_space.indep_vars (proc_source gaussian_process)
+    (\<lambda>_. borel) ?X ?I"
+    by (rule gaussian_process_jointly_independent_increments
+      [OF u_sorted u_distinct _ u_nonempty]) (use u_set nonnegative in auto)
+  have jump: "ts ! (j - 1) < ts ! j"
+    if j: "j \<in> ?J" and neq: "ts ! (j - 1) \<noteq> ts ! j" for j
+    using sorted_nth_mono[OF sorted, of "j - 1" j] j neq by auto
+  have rank: "?r j = Suc (time_index ?T (ts ! (j - 1)))"
+    if j: "j \<in> ?J" and neq: "ts ! (j - 1) \<noteq> ts ! j" for j
+    by (rule time_index_adjacent[OF sorted]) (use j jump[OF j neq] in auto)
+  have sub: "?K j \<subseteq> ?I" if j: "j \<in> ?J" for j
+  proof (cases "ts ! (j - 1) = ts ! j")
+    case True then show ?thesis by simp
+  next
+    case False
+    have member: "ts ! j \<in> ?T" using j by auto
+    have bound: "?r j < length ?u"
+      by (rule time_index_unique(1)[OF fin member])
+    show ?thesis using rank[OF j False] bound False by auto
+  qed
+  have ends: "ts ! j \<noteq> ts ! k"
+    if j: "j \<in> ?J" and k: "k \<in> ?J" and neq: "j \<noteq> k"
+      and jump_j: "ts ! (j - 1) \<noteq> ts ! j"
+      and jump_k: "ts ! (k - 1) \<noteq> ts ! k" for j k
+  proof (cases "j < k")
+    case True
+    have "ts ! j \<le> ts ! (k - 1)"
+      by (rule sorted_nth_mono[OF sorted]) (use True k in auto)
+    moreover have "ts ! (k - 1) < ts ! k" by (rule jump[OF k jump_k])
+    ultimately show ?thesis by simp
+  next
+    case False
+    with neq have kj: "k < j" by simp
+    have "ts ! k \<le> ts ! (j - 1)"
+      by (rule sorted_nth_mono[OF sorted]) (use kj j in auto)
+    moreover have "ts ! (j - 1) < ts ! j" by (rule jump[OF j jump_j])
+    ultimately show ?thesis by simp
+  qed
+  have disjoint: "disjoint_family_on ?K ?J"
+  proof (unfold disjoint_family_on_def, intro ballI impI)
+    fix j k assume j: "j \<in> ?J" and k: "k \<in> ?J" and neq: "j \<noteq> k"
+    show "?K j \<inter> ?K k = {}"
+    proof (cases "ts ! (j - 1) = ts ! j \<or> ts ! (k - 1) = ts ! k")
+      case True then show ?thesis by auto
+    next
+      case False
+      then have diff: "ts ! j \<noteq> ts ! k" using ends[OF j k neq] by auto
+      have members: "ts ! j \<in> ?T" "ts ! k \<in> ?T" using j k by auto
+      have ranks: "?r j \<noteq> ?r k"
+        using time_index_unique(2)[OF fin members(1)]
+          time_index_unique(2)[OF fin members(2)] diff by auto
+      with False show ?thesis by auto
+    qed
+  qed
+  have parts: "prob_space.indep_vars (proc_source gaussian_process)
+    (\<lambda>j. PiM (?K j) (\<lambda>_. borel))
+    (\<lambda>j w. restrict (\<lambda>i. ?X i w) (?K j)) ?J"
+    by (rule prob_space.indep_vars_restrict[OF prob indep sub disjoint])
+  have Y_meas: "?Y j \<in> borel_measurable (PiM (?K j) (\<lambda>_. borel))"
+    if j: "j \<in> ?J" for j
+    by (cases "ts ! (j - 1) = ts ! j")
+       (auto intro: measurable_component_singleton)
+  have independent: "prob_space.indep_vars (proc_source gaussian_process)
+    (\<lambda>_. borel)
+    (\<lambda>j w. ?Y j (restrict (\<lambda>i. ?X i w) (?K j))) ?J"
+    by (rule prob_space.indep_vars_compose2[OF prob parts Y_meas])
+  have agree: "(\<lambda>w. ?Y j (restrict (\<lambda>i. ?X i w) (?K j))) =
+    (\<lambda>w. process gaussian_process (ts ! j) w -
+      process gaussian_process (ts ! (j - 1)) w)"
+    if j: "j \<in> ?J" for j
+  proof (cases "ts ! (j - 1) = ts ! j")
+    case True then show ?thesis by simp
+  next
+    case False
+    have prev: "ts ! (j - 1) \<in> ?T" and curr: "ts ! j \<in> ?T"
+      using j by auto
+    show ?thesis
+      using time_index_unique(2)[OF fin prev]
+        time_index_unique(2)[OF fin curr] rank[OF j False]
+      by (simp add: False fun_eq_iff restrict_def)
+  qed
+  have eq: "prob_space.indep_vars (proc_source gaussian_process) (\<lambda>_. borel)
+    (\<lambda>j w. ?Y j (restrict (\<lambda>i. ?X i w) (?K j))) ?J =
+    prob_space.indep_vars (proc_source gaussian_process) (\<lambda>_. borel)
+      (\<lambda>j w. process gaussian_process (ts ! j) w -
+        process gaussian_process (ts ! (j - 1)) w) ?J"
+    by (rule prob_space.indep_vars_cong[OF prob]) (use agree in auto)
+  show "prob_space.indep_vars (proc_source gaussian_process)
+      (\<lambda>_. proc_target gaussian_process)
+      (\<lambda>k v. process gaussian_process (ts ! k) v -
+        process gaussian_process (ts ! (k - 1)) v) ?J"
+    using independent eq by (simp only: gaussian_process_target)
 qed
 
 lemma gaussian_process_increment_law:

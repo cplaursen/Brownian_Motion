@@ -39,26 +39,30 @@
    `0 ≤ s ≤ t`, `B t - B s` has `centered_normal (t - s)` law, including
    the degenerate case. Successive increments on any strictly increasing
    nonnegative list are **jointly independent** (not just pairwise).
-   The named AFP `indep_increments` property has not yet been established:
-   its definition also quantifies over non-strict sorted lists with repeats.
+   The named AFP predicate `indep_increments gaussian_process` is also proved
+   for sorted lists with repetitions: repeated times yield deterministic zero
+   increments, while nonzero increments are reindexed from the distinct list.
 
-## Left to prove (in dependency order)
+6. **Continuous Brownian modification** (`Brownian_Motion.thy`): the process
+   increment fourth moment is `3 * |t-s|^2`. The Kolmogorov–Chentsov locale
+   applies with `a = 4`, `b = 1`, `C = 3`, and `0 < gamma < 1/4`.
+   `brownian_continuous_modification` constructs a locally Hölder-continuous
+   modification with AFP independent increments, almost-sure initial value
+   zero, and `centered_normal (t-s)` laws for every `0 ≤ s ≤ t`.
 
-6. **AFP independence predicate** (`Gaussian_Process.thy`): extend joint
-   independence to non-strict sorted lists containing duplicate times; the
-   resulting zero increments are deterministic. Prove the AFP predicate
-   `indep_increments gaussian_process` using `indep_incrementsI`.
-7. **Continuous Brownian modification** (`Brownian_Motion.thy`): derive the
-   process increment fourth moment `3 * |t-s|^2`. Apply
-   `Kolmogorov_Chentsov` with `a = 4`, `b = 1`, `C = 3`, and
-   `0 < gamma < 1/4`; transfer the initial value, joint laws and independent
-   increments to the locally Hölder-continuous modification.
+## Left to prove
+
+- If a named Brownian process is needed rather than the current existential
+  theorem, choose and package the modification; optionally transfer its
+  finite-dimensional **joint** laws explicitly. The present modification
+  already agrees with the Gaussian process at each fixed time almost surely.
+- Run a fresh full session build after the proofs have stabilized.
 
 ## Verification and cautions
 
 - AutoCorrode IC2 (server `brownian`, parent session `Kolmogorov_Chentsov`)
   has successfully checked `Brownian_Motion.thy` and all its imports after
-  the finite-set and process-packaging proofs. This is a source check,
+  the continuous-modification and independence proofs. This is a source check,
   **not** a fresh full session build; the last reported full build predates
   these recent results.
   Do not mark the overall construction complete before the `Brownian_Motion`
