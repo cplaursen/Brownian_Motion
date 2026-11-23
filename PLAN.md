@@ -17,18 +17,14 @@ separate from positive-variance density arguments.
    empty-list law and time-zero almost-sure property are proved. Joint
    independence of successive coordinate increments under the partial-sum law
    is proved for nonempty lists. Both laws restrict consistently to any initial
-   segment, including final-time deletion. Still needed: intermediate-time
-   deletion of the *joint* law. Deletion maps on lists and coordinates are
-   defined; measurability of coordinate deletion, the unchanged
-   coordinate-increment laws, and the merged increment's one-dimensional
-   normal law are proved, including zero variance. Still needed: joint
-   independence after merging increments, then equality of the restricted
-   finite-dimensional measures.
-3. **Restriction/consistency**: for an ordered nonnegative list, delete a
-   time and prove the restricted joint law agrees with the shorter list.
-   The central case merges adjacent independent normals; the final-time
-   deletion discards an increment. Then move from lists to finite subsets of
-   nonnegative real times, as required by `projective_family`.
+   segment, including final-time deletion. Single-time deletion of the
+   actual joint law is proved for every position in a sorted nonnegative
+   list: adjacent normals are merged (including zero variance), the resulting
+   increments are jointly independent, and the path law is reconstructed
+   from those increments.
+3. **Restriction/consistency**: single-time deletion of ordered nonnegative
+   lists is proved. Still needed: lift from lists to arbitrary finite subsets
+   of nonnegative real times, as required by `projective_family`.
 4. **Process** (`Gaussian_Process.thy`): interpret Isabelle's projective
    family, obtain the path-space measure, and construct an AFP
    `stochastic_process` with `proc_index X = {0..}` and `proc_target X = borel`.
