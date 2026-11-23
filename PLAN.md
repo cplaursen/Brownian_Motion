@@ -34,12 +34,12 @@
    `gaussian_process` is an AFP `stochastic_process` with source
    `gaussian_path_law`, index `{0..}`, target `borel` and coordinate maps
    `w ↦ w t` on the index set. Its finite-dimensional joint law is proved
-   to be `gaussian_set_law`.
+   to be `gaussian_set_law`, and `B 0 = 0` holds almost surely.
 
 ## Left to prove (in dependency order)
 
-6. **Process-level properties** (`Gaussian_Process.thy`): prove `B 0 = 0`
-   almost surely; transfer ordered-time increment laws and joint independence
+6. **Process-level increments** (`Gaussian_Process.thy`): transfer
+   ordered-time increment laws and joint independence
    to arbitrary finite sequences of nonnegative times, including the normal
    law for intervals of zero length.
 7. **Continuous Brownian modification** (`Brownian_Motion.thy`): derive the

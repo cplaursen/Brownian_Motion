@@ -390,8 +390,78 @@ proof -
     by (simp only: gaussian_process_source gaussian_process_target equal)
 qed
 
-text \<open>The Polish projective limit has the required finite-dimensional
-  joint laws and its coordinates form a stochastic process. Next: transfer
-  the initial value and independent normal increments to the process.\<close>
+lemma gaussian_set_law_zero_component:
+  "distr (gaussian_set_law {0}) borel (\<lambda>w. w 0) = return borel 0"
+proof -
+  have ordered: "ordered_times {0} = [0]"
+    by (simp add: ordered_times_def)
+  have index: "time_index {0} 0 = 0"
+    using time_index_unique(1)[of "{0}" 0] by (simp add: ordered)
+  have coord: "(\<lambda>w :: real \<Rightarrow> real. w 0) \<in>
+    borel_measurable (PiM {0} (\<lambda>_. borel))"
+    by (rule measurable_component_singleton) simp
+  have base: "set_coordinates {0} \<in>
+    measurable (PiM {..<length (ordered_times {0})} (\<lambda>_. borel))
+      (PiM {0} (\<lambda>_. borel))"
+    by (rule measurable_set_coordinates) simp
+  have map: "set_coordinates {0} \<in>
+    measurable (gaussian_finite_law [0]) (PiM {0} (\<lambda>_. borel))"
+    using base
+    by (simp only: ordered measurable_cong_sets[OF sets_gaussian_finite_law refl])
+  have comp: "(\<lambda>w. w 0) \<circ> set_coordinates {0} = (\<lambda>w. w 0)"
+    using index by (auto simp: fun_eq_iff set_coordinates_def)
+  have "distr (gaussian_set_law {0}) borel (\<lambda>w. w 0) =
+    distr (gaussian_finite_law [0]) borel ((\<lambda>w. w 0) \<circ> set_coordinates {0})"
+    unfolding gaussian_set_law_def
+    using distr_distr[OF coord map] by (simp only: ordered)
+  also have "... = return borel 0"
+  proof -
+    have initial: "distr (gaussian_finite_law [0]) borel (\<lambda>w. w 0) =
+      centered_normal 0"
+      using gaussian_finite_law_initial[of "[0]"] by simp
+    show ?thesis using initial by (simp only: comp centered_normal_zero)
+  qed
+  finally show ?thesis .
+qed
+
+lemma gaussian_process_starts_at_zero:
+  "AE w in proc_source gaussian_process. process gaussian_process 0 w = 0"
+proof -
+  have coord: "(\<lambda>w :: real \<Rightarrow> real. w 0) \<in>
+    borel_measurable (PiM {0} (\<lambda>_. borel))"
+    by (rule measurable_component_singleton) simp
+  have subset_zero: "({0} :: real set) \<subseteq> {0..}" by simp
+  have restrict_base: "(\<lambda>(w :: real \<Rightarrow> real). restrict w {0}) \<in>
+    measurable (PiM ({0..} :: real set) (\<lambda>_. borel :: real measure))
+      (PiM {0} (\<lambda>_. borel))"
+    by (rule measurable_restrict_subset[OF subset_zero])
+  have restrict: "(\<lambda>w. restrict w {0}) \<in>
+    measurable gaussian_path_law (PiM {0} (\<lambda>_. borel))"
+    using restrict_base
+    by (simp only: measurable_cong_sets[OF sets_gaussian_path_law refl])
+  have comp: "(\<lambda>w. w 0) \<circ> (\<lambda>w. restrict w {0}) = (\<lambda>w. w 0)"
+    by (simp add: fun_eq_iff restrict_def)
+  have law: "distr gaussian_path_law borel (\<lambda>w. w 0) = return borel 0"
+    using distr_distr[OF coord restrict] gaussian_limit_marginal[of "{0}"]
+      gaussian_set_law_zero_component
+    by (simp only: comp) simp
+  have ae_zero: "AE x in return borel (0::real). x = 0"
+    by (subst AE_return) (auto simp: Measurable.pred_def)
+  have measurable_zero: "(\<lambda>w :: real \<Rightarrow> real. w 0) \<in>
+    borel_measurable gaussian_path_law"
+    by (rule gaussian_path_coordinate_measurable) simp
+  have ae_law: "AE x in distr gaussian_path_law borel (\<lambda>w. w 0). x = 0"
+    using ae_zero by (simp only: law)
+  have ae: "AE w in gaussian_path_law. w 0 = 0"
+    by (rule AE_distrD[OF measurable_zero ae_law])
+  have proc0: "process gaussian_process 0 = (\<lambda>w. w 0)"
+    by (rule gaussian_process_coordinate) simp
+  show ?thesis using ae
+    by (simp only: gaussian_process_source proc0)
+qed
+
+text \<open>The process starts at zero almost surely. Next: transfer the
+  normal law and joint independence of its increments, then prove the
+  fourth-moment bound for Kolmogorov-Chentsov.\<close>
 
 end
