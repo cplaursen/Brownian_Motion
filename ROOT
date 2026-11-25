@@ -8,6 +8,7 @@ session Brownian_Motion = Kolmogorov_Chentsov +
     Gaussian_Finite_Dimensional
     Gaussian_Process
     Brownian_Motion
+    Euclidean_Brownian_Motion
 
   document_files
     "root.tex"
