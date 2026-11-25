@@ -4,6 +4,21 @@ begin
 
 section \<open>Brownian motion\<close>
 
+text \<open>A Brownian motion is a real-valued process on nonnegative time, starting
+  at zero almost surely, with jointly independent centred normal increments
+  and almost surely continuous paths.\<close>
+
+locale brownian_motion =
+  fixes W :: "(real, 'a, real) stochastic_process"
+  assumes index: "proc_index W = {0..}"
+    and init_0: "AE w in proc_source W. process W 0 w = 0"
+    and indep_increments: "indep_increments W"
+    and normal_increments: "\<And>s t. 0 \<le> s \<Longrightarrow> s \<le> t \<Longrightarrow>
+      distr (proc_source W) borel
+        (\<lambda>w. process W t w - process W s w) = centered_normal (t - s)"
+    and AE_continuous: "AE w in proc_source W.
+      continuous_on {0..} (\<lambda>t. process W t w)"
+
 lemma gaussian_process_fourth_increment_moment_ordered:
   assumes s: "0 \<le> s" and st: "s \<le> t"
   shows "(\<integral>\<^sup>+ w. ennreal (dist (process gaussian_process t w)
@@ -214,6 +229,24 @@ lemma brownian_process_increment_law:
     (\<lambda>w. process brownian_process t w - process brownian_process s w) =
     centered_normal (t - s)"
   using brownian_process_properties assms by blast
+
+interpretation constructed_brownian_motion: brownian_motion brownian_process
+proof
+  show "proc_index brownian_process = {0..}"
+    using brownian_process_modification
+    by (metis compatible_index gaussian_process_index modificationD(1))
+  show "AE w in proc_source brownian_process. process brownian_process 0 w = 0"
+    by (rule brownian_process_starts_at_zero)
+  show "indep_increments brownian_process"
+    by (rule brownian_process_indep_increments)
+  show "distr (proc_source brownian_process) borel
+    (\<lambda>w. process brownian_process t w - process brownian_process s w) =
+    centered_normal (t - s)" if "0 \<le> s" "s \<le> t" for s t
+    by (rule brownian_process_increment_law[OF that(1) that(2)])
+  show "AE w in proc_source brownian_process.
+    continuous_on {0..} (\<lambda>t. process brownian_process t w)"
+    using brownian_process_local_holder local_holder_imp_continuous by blast
+qed
 
 lemma modification_gaussian_joint_law:
   assumes mod: "modification gaussian_process B"
