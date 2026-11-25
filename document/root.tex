@@ -13,26 +13,25 @@
 
 \begin{document}
 
-\title{Brownian Motion from Consistent Gaussian Laws}
+\title{Brownian Motion}
 \author{Christian Pardillo-Laursen and Simon Foster}
 \maketitle
 
 \begin{abstract}
-We construct Brownian motion on the nonnegative real time axis in
-Isabelle/HOL.  Independent centred normal increments determine Gaussian
-finite-dimensional joint laws.  We prove their consistency under restriction
-to arbitrary finite sets of times and obtain a stochastic process from the
-Polish projective-limit theorem.  A fourth-moment estimate allows us to apply
-the AFP Kolmogorov--Chentsov theorem to obtain a modification with locally
-H\"older-continuous paths.  The named modification starts at zero almost
-surely, has independent normal increments, and retains the prescribed joint
-laws.  We also prove Brownian scale invariance, including equality of the
-full path-space laws of $t \mapsto B(ct)/\sqrt{c}$ and $t \mapsto B(t)$ for
-every $c>0$.
+Brownian motion is a mathematical model of continuous random movement. It
+starts at zero, has independent changes over disjoint time intervals, and
+the change over an interval of length $t$ has a centred normal distribution
+with variance $t$. It is a fundamental example of a continuous-time
+stochastic process.
 
-The development follows the standard probabilistic construction described
-by Klenke~\cite{klenke2020} and builds on the AFP formalisation of
-Kolmogorov--Chentsov by Pardillo-Laursen and Foster~\cite{kolmogorov-chentsov-afp}.
+In this work, we construct Brownian motion in Isabelle/HOL. We first build
+consistent Gaussian joint distributions for its values at any finite
+collection of times, and use them to obtain a Gaussian process. We then
+construct a continuous modification of this process and prove that it starts
+at zero and has the required independent normal increments. In fact, its
+paths satisfy a stronger local H\"older-continuity property. Finally, we
+show that rescaling time by $c>0$ and space by $1/\sqrt{c}$ leaves the
+distribution of the entire process unchanged.
 \end{abstract}
 
 \tableofcontents
