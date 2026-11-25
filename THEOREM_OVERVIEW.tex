@@ -1,0 +1,478 @@
+% Standalone LaTeX port of THEOREM_OVERVIEW.md.
+% Build with: latexmk -xelatex -interaction=nonstopmode -halt-on-error THEOREM_OVERVIEW.tex
+% Options for packages loaded elsewhere
+\PassOptionsToPackage{unicode}{hyperref}
+\PassOptionsToPackage{hyphens}{url}
+%
+\documentclass[
+]{article}
+\usepackage{amsmath,amssymb}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{textcomp} % provide euro and other symbols
+\else % if luatex or xetex
+  \usepackage{unicode-math} % this also loads fontspec
+  \defaultfontfeatures{Scale=MatchLowercase}
+  \defaultfontfeatures[\rmfamily]{Ligatures=TeX,Scale=1}
+\fi
+\usepackage{lmodern}
+\ifPDFTeX\else
+  % The Isabelle snippets and dependency diagram contain Unicode symbols.
+  \setmonofont{FreeMono}
+\fi
+\usepackage[margin=0.8in]{geometry}
+% Use upquote if available, for straight quotes in verbatim environments
+\IfFileExists{upquote.sty}{\usepackage{upquote}}{}
+\IfFileExists{microtype.sty}{% use microtype if available
+  \usepackage[]{microtype}
+  \UseMicrotypeSet[protrusion]{basicmath} % disable protrusion for tt fonts
+}{}
+\makeatletter
+\@ifundefined{KOMAClassName}{% if non-KOMA class
+  \IfFileExists{parskip.sty}{%
+    \usepackage{parskip}
+  }{% else
+    \setlength{\parindent}{0pt}
+    \setlength{\parskip}{6pt plus 2pt minus 1pt}}
+}{% if KOMA class
+  \KOMAoptions{parskip=half}}
+\makeatother
+\usepackage{xcolor}
+\usepackage{color}
+\usepackage{fancyvrb}
+\newcommand{\VerbBar}{|}
+\newcommand{\VERB}{\Verb[commandchars=\\\{\}]}
+\DefineVerbatimEnvironment{Highlighting}{Verbatim}{commandchars=\\\{\}}
+% Add ',fontsize=\small' for more characters per line
+\newenvironment{Shaded}{}{}
+\newcommand{\AlertTok}[1]{\textcolor[rgb]{1.00,0.00,0.00}{\textbf{#1}}}
+\newcommand{\AnnotationTok}[1]{\textcolor[rgb]{0.38,0.63,0.69}{\textbf{\textit{#1}}}}
+\newcommand{\AttributeTok}[1]{\textcolor[rgb]{0.49,0.56,0.16}{#1}}
+\newcommand{\BaseNTok}[1]{\textcolor[rgb]{0.25,0.63,0.44}{#1}}
+\newcommand{\BuiltInTok}[1]{\textcolor[rgb]{0.00,0.50,0.00}{#1}}
+\newcommand{\CharTok}[1]{\textcolor[rgb]{0.25,0.44,0.63}{#1}}
+\newcommand{\CommentTok}[1]{\textcolor[rgb]{0.38,0.63,0.69}{\textit{#1}}}
+\newcommand{\CommentVarTok}[1]{\textcolor[rgb]{0.38,0.63,0.69}{\textbf{\textit{#1}}}}
+\newcommand{\ConstantTok}[1]{\textcolor[rgb]{0.53,0.00,0.00}{#1}}
+\newcommand{\ControlFlowTok}[1]{\textcolor[rgb]{0.00,0.44,0.13}{\textbf{#1}}}
+\newcommand{\DataTypeTok}[1]{\textcolor[rgb]{0.56,0.13,0.00}{#1}}
+\newcommand{\DecValTok}[1]{\textcolor[rgb]{0.25,0.63,0.44}{#1}}
+\newcommand{\DocumentationTok}[1]{\textcolor[rgb]{0.73,0.13,0.13}{\textit{#1}}}
+\newcommand{\ErrorTok}[1]{\textcolor[rgb]{1.00,0.00,0.00}{\textbf{#1}}}
+\newcommand{\ExtensionTok}[1]{#1}
+\newcommand{\FloatTok}[1]{\textcolor[rgb]{0.25,0.63,0.44}{#1}}
+\newcommand{\FunctionTok}[1]{\textcolor[rgb]{0.02,0.16,0.49}{#1}}
+\newcommand{\ImportTok}[1]{\textcolor[rgb]{0.00,0.50,0.00}{\textbf{#1}}}
+\newcommand{\InformationTok}[1]{\textcolor[rgb]{0.38,0.63,0.69}{\textbf{\textit{#1}}}}
+\newcommand{\KeywordTok}[1]{\textcolor[rgb]{0.00,0.44,0.13}{\textbf{#1}}}
+\newcommand{\NormalTok}[1]{#1}
+\newcommand{\OperatorTok}[1]{\textcolor[rgb]{0.40,0.40,0.40}{#1}}
+\newcommand{\OtherTok}[1]{\textcolor[rgb]{0.00,0.44,0.13}{#1}}
+\newcommand{\PreprocessorTok}[1]{\textcolor[rgb]{0.74,0.48,0.00}{#1}}
+\newcommand{\RegionMarkerTok}[1]{#1}
+\newcommand{\SpecialCharTok}[1]{\textcolor[rgb]{0.25,0.44,0.63}{#1}}
+\newcommand{\SpecialStringTok}[1]{\textcolor[rgb]{0.73,0.40,0.53}{#1}}
+\newcommand{\StringTok}[1]{\textcolor[rgb]{0.25,0.44,0.63}{#1}}
+\newcommand{\VariableTok}[1]{\textcolor[rgb]{0.10,0.09,0.49}{#1}}
+\newcommand{\VerbatimStringTok}[1]{\textcolor[rgb]{0.25,0.44,0.63}{#1}}
+\newcommand{\WarningTok}[1]{\textcolor[rgb]{0.38,0.63,0.69}{\textbf{\textit{#1}}}}
+\usepackage{longtable,booktabs,array}
+\usepackage{calc} % for calculating minipage widths
+% Correct order of tables after \paragraph or \subparagraph
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd\longtable{\par}{\if@noskipsec\mbox{}\fi\par}{}{}
+\makeatother
+% Allow footnotes in longtable head/foot
+\IfFileExists{footnotehyper.sty}{\usepackage{footnotehyper}}{\usepackage{footnote}}
+\makesavenoteenv{longtable}
+\setlength{\emergencystretch}{6em} % allow long Isabelle names to wrap gracefully
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\setcounter{secnumdepth}{-\maxdimen} % remove section numbering
+\ifLuaTeX
+  \usepackage{selnolig}  % disable illegal ligatures
+\fi
+\IfFileExists{bookmark.sty}{\usepackage{bookmark}}{\usepackage{hyperref}}
+\IfFileExists{xurl.sty}{\usepackage{xurl}}{} % add URL line breaks if available
+\urlstyle{same}
+\hypersetup{
+  pdftitle={Brownian motion: theorems and mathematical construction},
+  hidelinks,
+  pdfcreator={LaTeX via pandoc}}
+
+\title{Brownian motion: theorems and mathematical construction}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+\hypertarget{brownian-motion-theorems-and-mathematical-construction}{%
+\section{Brownian motion: theorems and mathematical
+construction}\label{brownian-motion-theorems-and-mathematical-construction}}
+
+This guide follows the four theory files in dependency order. Time is
+indexed by \(\mathbb R_{\geq 0}\). The resulting named process is
+\texttt{brownian\_process}; write \(B_t(\omega)\) for
+\texttt{process\ brownian\_process\ t\ ω}. Its underlying probability
+measure is \texttt{proc\_source\ brownian\_process}.
+
+\hypertarget{reading-the-isabelle-statements}{%
+\subsection{Reading the Isabelle
+statements}\label{reading-the-isabelle-statements}}
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 2\tabcolsep) * \real{0.5000}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 2\tabcolsep) * \real{0.5000}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Isabelle
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Pen-and-paper meaning
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\texttt{centered\_normal\ v} & \(N(0,v)\), \textbf{variance} \(v\) (for
+\(v\geq0\)); \texttt{centered\_normal\ 0} is the point mass
+\(\delta_0\). \\
+\texttt{distr\ M\ N\ f} & Pushforward \(f_*M\), regarded as a measure on
+the measurable space \texttt{N}. \\
+\texttt{PiM\ T\ (λ\_.\ borel)} & Product Borel measurable space of
+real-valued functions indexed by \(T\). \\
+\texttt{restrict\ w\ T} & Restriction of a function \(w\) to \(T\);
+Isabelle uses \texttt{undefined} off \(T\). \\
+\texttt{AE\ w\ in\ M.\ P\ w} & \(P(\omega)\) holds \(M\)-almost
+surely. \\
+\texttt{prob\_space.indep\_vars\ M\ ...\ X\ I} & The whole indexed
+family \((X_i)_{i\in I}\) is \textbf{jointly}, not merely pairwise,
+independent. \\
+\texttt{local\_holder\_on\ γ\ \{0..\}\ (λt.\ B\ t\ w)} & For this sample
+\(w\), the path is locally Hölder continuous on nonnegative times with
+exponent \(\gamma\). \\
+\end{longtable}
+
+In particular, a \emph{joint law} below is a pushforward of the source
+measure by an entire coordinate vector. The AFP operation
+\texttt{distributions\ X\ T} forms a product of \textbf{marginal} laws
+and is not a substitute for that joint law.
+
+\hypertarget{gaussian_increments.thy-one-dimensional-normal-laws}{%
+\subsection{\texorpdfstring{1. \texttt{Gaussian\_Increments.thy}:
+one-dimensional normal
+laws}{1. Gaussian\_Increments.thy: one-dimensional normal laws}}\label{gaussian_increments.thy-one-dimensional-normal-laws}}
+
+\textbf{Definition.} For \(v>0\), \texttt{centered\_normal\ v} is the
+normal-density measure with mean zero and \emph{standard deviation}
+\(\sqrt v\). For \(v\leq0\) it is \texttt{return\ borel\ 0}; that
+nonpositive branch makes the definition total. The probabilistic
+statements use \(v\geq0\). \texttt{prob\_space\_centered\_normal} and
+\texttt{sets\_centered\_normal} establish that it is a probability
+measure on the Borel reals.
+
+\textbf{Moments.} For \(v\geq0\),
+\texttt{integrable\_centered\_normal\_moment} covers every
+natural-number moment; the key special case is
+\texttt{centered\_normal\_fourth\_moment}:
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{(∫x. x\^{}4 ∂centered\_normal v) = 3 * v\^{}2}
+\end{Highlighting}
+\end{Shaded}
+
+In mathematics, if \(Z\sim N(0,v)\), then \(\mathbb E[Z^4]=3v^2\).
+\texttt{centered\_normal\_fourth\_nn\_integral} supplies the
+corresponding nonnegative (\texttt{ennreal}) integral, which is what
+Kolmogorov--Chentsov will consume. \texttt{centered\_normal\_mean} gives
+\(\mathbb E[Z]=0\).
+
+\textbf{Adding and scaling.} \texttt{centered\_normal\_add} says that,
+on a probability space, measurable, independent \(X\sim N(0,v)\) and
+\(Y\sim N(0,w)\) satisfy
+
+\[
+                 X+Y\sim N(0,v+w)\qquad(v,w\geq0).
+\]
+
+\texttt{centered\_normal\_scale} gives, for \(c>0\) and \(v\geq0\),
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{distr (centered\_normal (c * v)) borel (λx. x / sqrt c)}
+\NormalTok{  = centered\_normal v}
+\end{Highlighting}
+\end{Shaded}
+
+Thus \(Z\sim N(0,cv)\) implies \(Z/\sqrt c\sim N(0,v)\). Both arguments
+handle \(v=0\) separately: a positive-standard-deviation density cannot
+represent a point mass.
+
+\hypertarget{gaussian_finite_dimensional.thy-ordered-lists-of-times}{%
+\subsection{\texorpdfstring{2.
+\texttt{Gaussian\_Finite\_Dimensional.thy}: ordered lists of
+times}{2. Gaussian\_Finite\_Dimensional.thy: ordered lists of times}}\label{gaussian_finite_dimensional.thy-ordered-lists-of-times}}
+
+Take a list \(t_0,\ldots,t_{n-1}\) of sorted, nonnegative times. Let
+\(D_0\) be the increment from time zero to \(t_0\), and, for \(i>0\),
+let \(D_i\) be the increment from \(t_{i-1}\) to \(t_i\). Their
+variances are
+
+\[
+ v_0=t_0,\qquad v_i=t_i-t_{i-1}\quad(1\leq i<n).
+\]
+
+These are \texttt{increment\_variance\ ts\ i}.
+\texttt{increment\_law\ ts} is the \textbf{product}
+\(\bigotimes_{i<n}N(0,v_i)\) on the increment vector, so the \(D_i\) are
+independent by construction. \texttt{partial\_sums\ n} maps that vector
+to the values \(S_i=\sum_{j\leq i}D_j\); the finite-dimensional position
+law is
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{gaussian\_finite\_law ts =}
+\NormalTok{  distr (increment\_law ts) (PiM \{..\textless{}length ts\} (λ\_. borel))}
+\NormalTok{    (partial\_sums (length ts))}
+\end{Highlighting}
+\end{Shaded}
+
+\texttt{prob\_space\_gaussian\_finite\_law} establishes that this is a
+probability law, including the empty-list case.
+\texttt{coordinate\_increments} recovers \(D_0=S_0\) and
+\(D_i=S_i-S_{i-1}\). The two inverse lemmas
+\texttt{coordinate\_increments\_partial\_sums} and
+\texttt{partial\_sums\_coordinate\_increments} say these operations
+invert one another \textbf{on the finite index set}. Consequently:
+
+\begin{itemize}
+\tightlist
+\item
+  \texttt{gaussian\_finite\_law\_initial} and
+  \texttt{gaussian\_finite\_law\_increment} identify the one-dimensional
+  normal laws;
+\item
+  \texttt{gaussian\_finite\_law\_independent\_increments} proves
+  \textbf{joint} independence of the successive coordinate increments
+  (and the Borel-target variant is
+  \texttt{gaussian\_finite\_law\_independent\_\allowbreak{}borel\_increments}).
+\end{itemize}
+
+\textbf{Projective consistency for lists.}
+\texttt{gaussian\_finite\_law\_prefix} proves that forgetting a final
+segment leaves the law defined by the remaining prefix. The stronger
+\texttt{gaussian\_finite\_law\_delete\_time\_any} proves that, for
+\emph{any} valid deletion position \(j\), when \texttt{ts} is sorted and
+nonnegative,
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{distr (gaussian\_finite\_law ts)}
+\NormalTok{  (PiM \{..\textless{}length (delete\_time ts j)\} (λ\_. borel))}
+\NormalTok{  (delete\_coordinate (length ts) j)}
+\NormalTok{  = gaussian\_finite\_law (delete\_time ts j)}
+\end{Highlighting}
+\end{Shaded}
+
+At an interior deletion, two neighboring increments merge: their
+variances add, and the merged increment remains independent of all
+unaffected ones. This uses \texttt{centered\_normal\_add} (including
+zero-length intervals) and a joint-independence proof; equality of
+individual marginals would not suffice.
+
+\textbf{Scaling the finite law.} \texttt{increment\_law\_scale} scales
+each independent normal coordinate.
+\texttt{gaussian\_finite\_law\_scale} then commutes scaling with partial
+summation: for \(c>0\), sorted nonnegative \texttt{ts}, the law of
+\((S_{ct_i}/\sqrt c)_{i<n}\) constructed at the scaled time list
+\texttt{map\ (λt.\ c\ *\ t)\ ts} equals
+\texttt{gaussian\_finite\_law\ ts}.
+
+\hypertarget{gaussian_process.thy-finite-time-sets-and-the-path-measure}{%
+\subsection{\texorpdfstring{3. \texttt{Gaussian\_Process.thy}: finite
+time sets and the path
+measure}{3. Gaussian\_Process.thy: finite time sets and the path measure}}\label{gaussian_process.thy-finite-time-sets-and-the-path-measure}}
+
+A finite \textbf{set} of times \(T\subseteq\mathbb R_{\geq0}\) has a
+canonical sorted list \texttt{ordered\_times\ T}.
+\texttt{set\_coordinates\ T} moves between list indices and time
+indices, giving the measure \texttt{gaussian\_set\_law\ T} on functions
+\(T\to\mathbb R\). \texttt{gaussian\_set\_law\_ordered\_list} verifies
+that recovering the coordinates in sorted order reproduces
+\texttt{gaussian\_finite\_law} (for a sorted, distinct list).
+
+The central consistency theorem is
+\texttt{gaussian\_set\_law\_consistent}:
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{J ⊆ H ⟹ finite H ⟹ H ⊆ \{0..\} ⟹}
+\NormalTok{  gaussian\_set\_law J =}
+\NormalTok{    distr (gaussian\_set\_law H) (PiM J (λ\_. borel))}
+\NormalTok{      (λw. restrict w J)}
+\end{Highlighting}
+\end{Shaded}
+
+In mathematics, the law prescribed on \(J\) is exactly the marginal of
+the law on \(H\), for \textbf{every finite-set inclusion}
+\(J\subseteq H\). The proof iterates the one-time list-deletion theorem;
+it is not merely prefix consistency.
+
+These measures interpret AFP's \texttt{projective\_family} and
+\texttt{polish\_projective} locales. \texttt{gaussian\_path\_law} is
+their projective limit, a probability measure on the Borel cylinder
+sigma-algebra of functions indexed by \(\mathbb R_{\geq0}\).
+\texttt{gaussian\_limit\_marginal} states that every finite restriction
+of this path law equals \texttt{gaussian\_set\_law\ J}.
+
+\texttt{gaussian\_process} packages its coordinate projections as an AFP
+\texttt{stochastic\_process}. In the notation \(X_t(\omega)\), its
+source is \texttt{gaussian\_path\_law} and, at nonnegative \(t\),
+\(X_t(\omega)=\omega(t)\). \texttt{gaussian\_process\_joint\_law} is the
+process-level finite-set law:
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{finite J ⟹ J ⊆ \{0..\} ⟹}
+\NormalTok{  distr (proc\_source gaussian\_process)}
+\NormalTok{    (PiM J (λ\_. proc\_target gaussian\_process))}
+\NormalTok{    (λw. λt∈J. process gaussian\_process t w)}
+\NormalTok{    = gaussian\_set\_law J}
+\end{Highlighting}
+\end{Shaded}
+
+\texttt{gaussian\_process\_ordered\_list\_joint} recovers the
+ordered-list law. From it, \texttt{gaussian\_process\_increment\_law}
+proves, for \(0\leq s\leq t\), \(X_t-X_s\sim N(0,t-s)\), including
+\(s=t\). \texttt{gaussian\_process\_indep\_increments} establishes the
+AFP predicate for \textbf{all sorted lists}, even those with
+repetitions: a repeated time yields an identically zero increment; the
+nonzero ones correspond to distinct, independent increments.
+\texttt{gaussian\_process\_starts\_at\_zero} proves \(X_0=0\) almost
+surely.
+
+At this stage \textbf{continuity of \(X\)'s paths has not been
+asserted}. That is why the next theory takes a modification.
+
+\hypertarget{brownian_motion.thy-continuous-modification-and-scaling}{%
+\subsection{\texorpdfstring{4. \texttt{Brownian\_Motion.thy}: continuous
+modification and
+scaling}{4. Brownian\_Motion.thy: continuous modification and scaling}}\label{brownian_motion.thy-continuous-modification-and-scaling}}
+
+\textbf{Fourth-moment criterion.}
+\texttt{gaussian\_process\_fourth\_increment\_moment} transfers the
+normal fourth moment to \(X\): for \(s,t\geq0\),
+
+\[
+       \mathbb E\bigl[|X_t-X_s|^4\bigr]=3|t-s|^2.
+\]
+
+The formal statement uses a nonnegative integral and \texttt{ennreal}.
+\texttt{gaussian\_process\_KC\_bound} packages it as the AFP
+Kolmogorov--Chentsov estimate, with \(a=4\), \(b=1\), \(C=3\).
+\texttt{gaussian\_process\_Kolmogorov\_Chentsov} interprets the locale
+for every \(0<\gamma<1/4\).
+
+\texttt{brownian\_continuous\_modification} then proves that \textbf{for
+each such \(\gamma\)} there exists a modification \(B\) of \(X\) whose
+paths are locally Hölder continuous with exponent \(\gamma\), which
+starts at zero almost surely and has independent normal increments. Here
+\emph{modification} means \(B_t=X_t\) almost surely \textbf{for each
+fixed time} \(t\); it does not claim the two processes agree outside one
+common null set at every time.
+
+\texttt{brownian\_process} chooses one of these modifications with
+\(\gamma=1/8\) using \texttt{SOME}. Its key named results are:
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 2\tabcolsep) * \real{0.5000}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 2\tabcolsep) * \real{0.5000}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Isabelle theorem
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Mathematical assertion
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\texttt{brownian\_process\_local\_holder} & Every sample path of the
+chosen process is locally \(1/8\)-Hölder on nonnegative times. \\
+\texttt{brownian\_process\_starts\_at\_zero} & \(B_0=0\) almost
+surely. \\
+\texttt{brownian\_process\_indep\_increments} & Successive increments
+over every sorted list of nonnegative times are jointly independent. \\
+\texttt{brownian\_process\_increment\_law} & \(B_t-B_s\sim N(0,t-s)\)
+whenever \(0\leq s\leq t\). \\
+\texttt{brownian\_process\_joint\_law} & For each finite
+\(T\subseteq\mathbb R_{\geq0}\), \((B_t)_{t\in T}\) has law
+\texttt{gaussian\_set\_law\ T}. \\
+\end{longtable}
+
+The joint-law result is \textbf{not} obtained from AFP
+\texttt{distributions}: for a finite \(T\), modification gives
+simultaneous almost-sure agreement at its finitely many times, hence
+equality of the actual vector pushforward laws.
+
+\textbf{Brownian scale invariance.}
+\texttt{brownian\_process\_scale\_invariance} first shows equality of
+\emph{all finite-dimensional distributions} for every \(c>0\):
+
+\[
+      (B_{ct}/\sqrt c)_{t\in T}\ \overset{d}{=}\ (B_t)_{t\in T}
+      \quad\text{for every finite }T\subseteq\mathbb R_{\geq0}.
+\]
+
+\texttt{brownian\_process\_path\_scale\_invariance} strengthens this to
+equality with \texttt{gaussian\_path\_law} on the \textbf{whole function
+space}, using uniqueness of measures from their finite-cylinder values.
+The final theorem, \texttt{brownian\_process\_full\_scale\_invariance},
+directly compares the two pushforwards:
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{0 \textless{} c ⟹}
+\NormalTok{  distr (proc\_source brownian\_process)}
+\NormalTok{    (PiM \{0..\} (λ\_. borel))}
+\NormalTok{    (λw. λt∈\{0..\}. process brownian\_process (c*t) w / sqrt c)}
+\NormalTok{  = distr (proc\_source brownian\_process)}
+\NormalTok{    (PiM \{0..\} (λ\_. borel))}
+\NormalTok{    (λw. λt∈\{0..\}. process brownian\_process t w)}
+\end{Highlighting}
+\end{Shaded}
+
+This is equality \textbf{in distribution of the entire indexed paths on
+the product/cylinder sigma-algebra}, not a claim that
+\(B_{ct}/\sqrt c=B_t\) for each sample path.
+
+\hypertarget{dependency-map}{%
+\subsection{Dependency map}\label{dependency-map}}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{independent N(0, variance) increments + addition/scaling/fourth moments}
+\NormalTok{    ↓  Gaussian\_Increments.thy}
+\NormalTok{finite product law ──partial sums──▶ ordered{-}time joint laws}
+\NormalTok{    ↓  Gaussian\_Finite\_Dimensional.thy: arbitrary single{-}time deletion}
+\NormalTok{consistent laws on every finite set of nonnegative times}
+\NormalTok{    ↓  Gaussian\_Process.thy: Polish projective limit}
+\NormalTok{Gaussian coordinate process with independent normal increments}
+\NormalTok{    ↓  Brownian\_Motion.thy: fourth moment + Kolmogorov–Chentsov}
+\NormalTok{locally Hölder{-}continuous Brownian modification}
+\NormalTok{    ↓  finite joint{-}law transfer + uniqueness on cylinder sets}
+\NormalTok{named brownian\_process with full path{-}space scale invariance}
+\end{Highlighting}
+\end{Shaded}
+
+All these statements were checked in the \texttt{Brownian\_Motion}
+session with Isabelle2026 and the matching AFP
+\texttt{Kolmogorov\_Chentsov} entry. The AFP proof document, with the
+complete formal statements and proofs, is generated from
+\texttt{document/root.tex}.
+
+\end{document}
