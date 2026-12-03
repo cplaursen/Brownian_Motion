@@ -64,7 +64,7 @@ Both commands succeeded; the AFP mandatory linter emitted no findings.
 Use the abstract in `document/root.tex` for the submission form. Confirm the
 listed authors and their preferred affiliation/contact information before
 submitting. A minimal submission archive is available at
-`../Brownian_Motion-afp.tar.gz` (seven files: `ROOT`, four theories, and two
+`../Brownian_Motion-afp.zip` (eight files: `ROOT`, five theories, and two
 document sources); it also passed an isolated Isabelle2026 PDF build after
 extraction. The Git history and local build notes in `PLAN.md` are not part
 of that archive.
@@ -100,6 +100,9 @@ This is stock I/R: **do not use concurrent sledgehammer calls**. Raw
    extension to a process and its independent increments.
 4. `Brownian_Motion.thy`: fourth-moment estimate, KC, and preservation of
    finite-dimensional properties under modification.
+5. `Euclidean_Brownian_Motion.thy`: independent-coordinate construction in
+   arbitrary finite dimension, with continuous paths and independent centred
+   multivariate-normal increments.
 
 The AFP `indep_increments` predicate is proved even for sorted time lists
 with repetitions. The fourth-moment bound and Kolmogorov–Chentsov yield a

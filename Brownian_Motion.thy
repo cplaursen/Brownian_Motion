@@ -19,6 +19,10 @@ locale brownian_motion =
     and AE_continuous: "AE w in proc_source W.
       continuous_on {0..} (\<lambda>t. process W t w)"
 
+text \<open>The existence argument starts from the canonical Gaussian process.
+  Its fourth increment moment has quadratic order in the time difference,
+  which is the estimate needed for Kolmogorov--Chentsov.\<close>
+
 lemma gaussian_process_fourth_increment_moment_ordered:
   assumes s: "0 \<le> s" and st: "s \<le> t"
   shows "(\<integral>\<^sup>+ w. ennreal (dist (process gaussian_process t w)
@@ -83,6 +87,10 @@ lemma gaussian_process_KC_bound:
   using gaussian_process_fourth_increment_moment[OF assms]
   by (simp add: powr_realpow)
 
+text \<open>The fourth-moment estimate verifies the Kolmogorov--Chentsov
+  hypotheses and therefore yields a modification whose paths are locally
+  Holder continuous for every exponent below one quarter.\<close>
+
 lemma gaussian_process_Kolmogorov_Chentsov:
   assumes "0 < \<gamma>" "\<gamma> < 1 / 4"
   shows "Kolmogorov_Chentsov gaussian_process 4 1 3 \<gamma>"
@@ -101,6 +109,10 @@ theorem gaussian_process_continuous_modification:
     (\<forall>w. local_holder_on \<gamma> {0..} (\<lambda>t. process B t w))"
   using Kolmogorov_Chentsov.continuous_modification
     [OF gaussian_process_Kolmogorov_Chentsov[OF assms]] .
+
+text \<open>Modification preserves the finite-dimensional laws.  In particular,
+  the continuous version retains independent Gaussian increments and starts
+  at zero almost surely, so it has all the Brownian motion properties.\<close>
 
 theorem brownian_continuous_modification:
   assumes gamma: "0 < \<gamma>" "\<gamma> < 1 / 4"
@@ -175,6 +187,11 @@ proof -
   qed
   show ?thesis using mod holder indep zero inc by blast
 qed
+
+text \<open>We now choose one such modification (with the concrete Holder exponent
+  one eighth) and give it a permanent name.  The subsequent interpretation
+  packages the transferred properties and path continuity into the
+  @{locale brownian_motion} locale.\<close>
 
 definition brownian_process :: "(real, real \<Rightarrow> real, real) stochastic_process" where
   "brownian_process = (SOME B. modification gaussian_process B \<and>
