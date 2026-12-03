@@ -141,8 +141,6 @@ lemma euclidean_centered_normal_coordinate:
       (\<lambda>x. x $ i) = centered_normal v"
 proof -
   let ?M = "PiM UNIV (\<lambda>_::'d. centered_normal v)"
-  have ps: "prob_space ?M"
-    by (rule prob_space_PiM) (simp add: prob_space_centered_normal)
   have comp': "distr ?M (centered_normal v) (\<lambda>x. x i) = centered_normal v"
     by (rule distr_PiM_component) (use assms in
         \<open>auto simp: prob_space_centered_normal\<close>)
@@ -173,8 +171,6 @@ lemma euclidean_centered_normal_independent_coordinates:
 proof -
   let ?N = "PiM UNIV (\<lambda>_::'d. centered_normal v)"
   let ?V = "\<lambda>x. \<chi> i. x i :: real^'d"
-  have psN: "prob_space ?N"
-    by (rule prob_space_PiM) (simp add: prob_space_centered_normal)
   have psE: "prob_space (euclidean_centered_normal v :: (real^'d) measure)"
     by (rule prob_space_euclidean_centered_normal[OF assms])
   have Vmeas: "?V \<in> borel_measurable ?N"
@@ -183,11 +179,6 @@ proof -
      apply simp
     apply (rule measurable_ident_sets)
     by simp
-  have rv: "(\<lambda>x. restrict (\<lambda>i. x $ i) UNIV) \<in>
-      measurable (euclidean_centered_normal v :: (real^'d) measure)
-        (PiM UNIV (\<lambda>_::'d. borel))"
-    apply measurable
-    by (simp only: measurable_cong_sets[OF sets_euclidean_centered_normal refl]; measurable)
   have joint: "distr (euclidean_centered_normal v :: (real^'d) measure)
       (PiM UNIV (\<lambda>_::'d. borel))
       (\<lambda>x. restrict (\<lambda>i. x $ i) UNIV) = ?N"
@@ -574,9 +565,6 @@ proof -
   let ?I = "\<lambda>w i. process brownian_process t (w i) -
     process brownian_process s (w i)"
   let ?V = "\<lambda>x. \<chi> i. x i :: real^'d"
-  have ps: "prob_space ?S" by (rule prob_space_euclidean_brownian_source)
-  have nps: "prob_space ?N"
-    by (rule prob_space_PiM) (simp add: prob_space_centered_normal)
   have target_sets: "sets (proc_target brownian_process) = sets borel"
     using compatible_target[OF modificationD(1)[OF brownian_process_modification]]
     by (simp add: gaussian_process_target)

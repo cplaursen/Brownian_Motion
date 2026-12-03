@@ -330,7 +330,6 @@ proof -
     let ?M = "J \<union> K"
     let ?L = "J \<union> insert t K"
     have t: "t \<notin> ?M" using insert by auto
-    have nonnegM: "?M \<subseteq> {0..}" using insert J_nonnegative by auto
     have nonnegL: "?L \<subseteq> {0..}" using insert J_nonnegative by auto
     have finiteL: "finite ?L" using insert finite_J by simp
     have del: "?L - {t} = ?M" using t by auto

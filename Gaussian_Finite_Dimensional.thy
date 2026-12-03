@@ -967,10 +967,6 @@ proof -
       (\<Pi>\<^sub>E i\<in>?I. space borel)"
       by (auto simp: compose_def PiE_iff split: if_splits)
   qed
-  have map_finite: "?F \<in> measurable (gaussian_finite_law ?us)
-    (PiM ?I (\<lambda>_. borel))"
-    using map_meas by (simp only: length_map
-      measurable_cong_sets[OF sets_gaussian_finite_law refl])
   have sums_meas: "partial_sums (length ts) \<in>
     measurable (increment_law ?us) (PiM ?I (\<lambda>_. borel))"
     using measurable_partial_sums[of ?us] by (simp only: length_map)
