@@ -9,6 +9,7 @@ session Brownian_Motion = Kolmogorov_Chentsov +
     Gaussian_Process
     Brownian_Motion
     Euclidean_Brownian_Motion
+    Wiener_Shift
 
   document_files
     "root.tex"

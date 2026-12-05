@@ -103,6 +103,9 @@ This is stock I/R: **do not use concurrent sledgehammer calls**. Raw
 5. `Euclidean_Brownian_Motion.thy`: independent-coordinate construction in
    arbitrary finite dimension, with continuous paths and independent centred
    multivariate-normal increments.
+6. `Wiener_Shift.thy`: canonical Wiener space (continuous paths starting at 0),
+   finite-dimensional laws of any Brownian motion, and the path shift
+   `w ↦ w(s+·) − w s`: semigroup, jointly measurable, measure preserving.
 
 The AFP `indep_increments` predicate is proved even for sorted time lists
 with repetitions. The fourth-moment bound and Kolmogorov–Chentsov yield a
