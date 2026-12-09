@@ -10,6 +10,7 @@ session Brownian_Motion = Kolmogorov_Chentsov +
     Brownian_Motion
     Euclidean_Brownian_Motion
     Wiener_Shift
+    Multi_Wiener_Shift
 
   document_files
     "root.tex"
